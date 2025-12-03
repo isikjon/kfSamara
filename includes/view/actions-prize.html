@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title>Розыгрыши призов — <?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+</head>
+
+<?php
+	function rankGet($id) {
+		for ($i = 0, $j = sizeof($rankTypesAll); $i < $j; $i++) {
+			if ($rankTypesAll[$i] === $id) return $rankTypesAll[$i].name;
+		}
+		return null;
+	}
+?>
+
+<body>
+	<div class="main">
+
+		<?php require_once __COMPONENTS . 'header_simple.html'; ?>
+
+		<div class="container">
+
+			<section class="static-section profile-section">
+				<a href="/profile" class="breadcrumbs"><img src="/images/icons/back.svg"> назад</a>
+				<h1>Розыгрыши призов</h1>
+				<div class="content">
+
+					<div class="client-prizes">
+						<?php for ($i = 0, $j = sizeof($lotteriesAll); $i < $j; $i++) { ?>
+							<div class="prize">
+								<h3><?= $lotteriesAll[$i]->name ?></h3>
+								<p><?= $lotteriesAll[$i]->description ?></p>
+								<div class="prize-info">
+									<b>Призы</b>
+									<?php if ($lotteriesAll[$i]->discount) { ?>
+										<div>скидка <?= $lotteriesAll[$i]->discount ?>%</div>
+									<?php } ?>
+									<?php if ($lotteriesAll[$i]->topUp) { ?>
+										<div>пополнение внутреннего счета <?= $lotteriesAll[$i]->topUp ?> KF</div>
+									<?php } ?>
+									<?php if ($lotteriesAll[$i]->rankType) { ?>
+										<div>присвоить статус <?= rankGet($lotteriesAll[$i]->rankType) ?></div>
+									<?php } ?>
+								</div>
+								<div class="prize-info">
+									<b>Дата розыгрыша</b>
+									<div><?= helper::dateGet($lotteriesAll[$i]->dateTill) ?></div>
+								</div>
+								<?php if (sizeof($lotteriesAll[$i]->tickets)) { ?>
+									<b>Мои билеты</b>
+									<div class="tickets">
+										<?php for ($k = 0, $m = sizeof($lotteriesAll[$i]->tickets); $k < $m; $k++) { ?>
+											<div class="ticket">№ <?= $lotteriesAll[$i]->tickets[$k]->id ?></div>
+										<?php } ?>
+									</div>
+								<?php } ?>
+								<button onclick="return ticketPay(<?= $lotteriesAll[$i]->id ?>)" class="btn">Купить билет за <?= $lotteriesAll[$i]->price ?> ₽</button>
+								<?php if (sizeof($lotteriesAll[$i]->users)) { ?>
+									<div class="user-tickets">
+										<b>Всего куплено билетов: <?= sizeof($lotteriesAll[$i]->users) ?></b>
+										<?php for ($k = 0, $m = sizeof($lotteriesAll[$i]->users); $k < $m; $k++) { ?>
+											<div class="user-ticket"><?= $k+1 ?>.
+												<?php if ($lotteriesAll[$i]->users[$k]->phone === $clientInfo->phone) { ?>
+													<?= $lotteriesAll[$i]->users[$k]->clientName || 'Вы' ?>
+												<?php } else { ?>
+													<?= helper::maskName($lotteriesAll[$i]->users[$k]->clientName, 1, '******') ?>
+												<?php } ?>
+												<?php if ($lotteriesAll[$i]->users[$k]->phone === $clientInfo->phone) { ?>
+													<?= helper::phoneFormatter($lotteriesAll[$i]->users[$k]->phone) ?>
+												<?php } else { ?>
+													(<?= helper::maskPhone($lotteriesAll[$i]->users[$k]->phone) ?>)
+												<?php } ?>
+											</div>
+										<?php } ?>
+									</div>
+									
+								<?php } ?>
+							</div>
+						<?php } ?>
+					</div>
+				</div>
+
+			</section>
+
+			<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+		</div>
+	</div>
+
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+	<script>
+		var user = $.ls('user') || {};
+		if (!user.id) location.href = '/login';
+		function rankPay(id) {
+			location.href = `/payment/?id=${id}&type=lottery&clientId=${user.id}&source=<?= $paymentSourceType ?>`;
+		}
+	</script>
+
+</body>
+</html>

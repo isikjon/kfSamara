@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title>Ошибка 404. Страница не найдена — <?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+</head>
+<body>
+	<div class="main">
+		<?php require_once __COMPONENTS . 'header.html'; ?>
+
+		<section class="error-section">
+			<div class="container">
+				<img src="/images/hotpot.svg" alt="Ошибка 404">
+				<p>
+					К сожалению мы не успели приготовить эту страницу.<br>
+					Попробуйте выбрать другую.
+				</p>
+				<a href="/" class="btn">На главную</a>
+			</div>
+		</section>
+
+		<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+	</div>
+
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+</body>
+</html>

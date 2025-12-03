@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title><?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+</head>
+<body>
+	<div class="main">
+		<?php require_once __COMPONENTS . 'header_simple.html'; ?>
+
+		<section class="holidays-section">
+			<div class="container container-holiday">
+				<img src="/images/ny.png" class="is-desktop" alt="С Новым Годом">
+				<img src="/images/ny-mobile.png" class="is-mobile" alt="С Новым Годом">
+				<div class="holiday-info">
+					<h3>Мы ушли на каникулы!</h3>
+					<p class="nomargintop">Работать начинаем с 5 января 2024 г.</p>
+				</div>
+			</div>
+		</section>
+
+		<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+	</div>
+
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+</body>
+</html>

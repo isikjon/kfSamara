@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title>История пополнений — <?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+</head>
+
+<body>
+	<div class="main">
+
+		<?php require_once __COMPONENTS . 'header_simple.html'; ?>
+
+		<div class="container">
+
+			<section class="static-section profile-section">
+				<a href="/profile" class="breadcrumbs"><img src="/images/icons/back.svg"> назад</a>
+				<h1>История пополнений</h1>
+				<div class="content">
+					<div class="balance-info">
+						<span>Доступно бонусов:</span>
+						<span class="bonuses"><?= helper::moneyFormatter($bonuses) ?> ₽</span>
+					</div>
+					<div class="orders">
+						<?php foreach($transactions as $t) { ?>
+							<div class="order">
+								<div class="title">
+									<div class="amount<?php echo $t->type === ClientBalanceTypeEnum::WITHDRAW ? ' del' : ' add' ?>"><?php echo $t->type ? '+' : '-' ?><?= helper::moneyFormatter($t->amount) ?> ₽</div>
+									<div class="date balance"><?= helper::dateGet($t->dateCreate, true) ?></div>
+									<div class="desc"><?= $t->description ?></div>
+								</div>
+							</div>
+						<? } ?>
+					</div>
+				</div>
+
+			</section>
+
+			<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+		</div>
+	</div>
+
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+</body>
+</html>

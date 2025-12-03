@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title>Комплекты на сегодня. <?= $complect->name ?> — <?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+</head>
+
+<body>
+	<div class="main">
+
+		<?php require_once __COMPONENTS . 'header.html'; ?>
+
+		<div class="container">
+
+			<section class="static-section profile-section">
+				<h1>Комплекты на сегодня. <?= $complect->name ?></h1>
+				<div class="content">
+					<?= $complect->description ? '<p><?= $complect->description ?></p>' : '' ?>
+					<p>Мы подготовили для вас готовые комплекты ориентируюясь на ваши предпочтения.</p>
+					<p>Экономьте время вместе с KF!</p>
+					<div class="complects-block">
+						<?php
+							for ($i = 0, $j = sizeof($complect->items); $i < $j; $i++) {
+						?>
+							<div class="complect">
+								<img src="/assets/scriptproducts/<?= $complect->items[$i]->complect->image ?>" alt="" />
+								<div class="complect-content">
+									<div>
+										<b><?= $complect->items[$i]->itemName ?></b>
+										<p>Цена комплекта <b><?= helper::moneyFormatter(complectPriceGet($complect->items[$i]->complect->products)) ?> ₽</b></p>
+									</div>
+									<div>
+										<b>Состав</b>
+										<ul>
+											<?php
+												for ($k = 0, $l = sizeof($complect->items[$i]->complect->products); $k < $l; $k++) {
+													echo '<li>' . $complect->items[$i]->complect->products[$k]->productName . '</li>';
+												}
+											?>
+										</ul>
+									</div>
+								</div>
+								<div class="button">
+									<button onclick="return addToCart(<?= $i ?>)" class="btn">Добавить в корзину</button>
+								</div>
+							</div>
+						<?php
+							}
+						?>
+					</div>
+
+				</div>
+			</section>
+
+			<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+		</div>
+	</div>
+
+	<?php require_once __COMPONENTS . 'footer.html'; ?>
+
+	<script>
+		var cart = $.ls('cart') || [];
+		function addToCart(idx) {
+			var data = complect.items[idx];
+			data.complect.products.forEach((v) => cart.push(v.details));
+			$.ls('cart', cart);
+			location.href = '/';
+		}
+	</script>
+	<script>
+		var complect = <?= $complectJSON ?>;
+	</script>
+
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+</body>
+</html>

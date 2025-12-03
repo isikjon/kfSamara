@@ -1,0 +1,59 @@
+# Включаем mod_rewrite
+RewriteEngine On
+
+# Правила для статических файлов - перенаправление на includes/view/
+RewriteCond %{REQUEST_URI} ^/css/(.*)$ [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^css/(.*)$ /includes/view/css/$1 [L]
+
+RewriteCond %{REQUEST_URI} ^/js/(.*)$ [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^js/(.*)$ /includes/view/js/$1 [L]
+
+RewriteCond %{REQUEST_URI} ^/images/(.*)$ [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^images/(.*)$ /includes/view/images/$1 [L]
+
+# Service Worker должен быть доступен из корня
+RewriteCond %{REQUEST_URI} ^/service-worker\.js$ [NC]
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Manifest.json должен быть доступен из корня
+RewriteCond %{REQUEST_URI} ^/manifest\.json$ [NC]
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Все остальные запросы направляем на index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L,QSA]
+
+# Настройки MIME типов для PWA
+<IfModule mod_mime.c>
+    AddType application/manifest+json .json
+    AddType text/cache-manifest .appcache
+</IfModule>
+
+# Заголовки для Service Worker
+<IfModule mod_headers.c>
+    <FilesMatch "service-worker\.js$">
+        Header set Service-Worker-Allowed "/"
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+    </FilesMatch>
+    
+    <FilesMatch "manifest\.json$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+# Кэширование статических ресурсов
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
+

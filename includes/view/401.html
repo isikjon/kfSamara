@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title>Ошибка 401. Требуется авторизация — <?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+</head>
+<body>
+	<div class="main">
+		<?php require_once __COMPONENTS . 'header.html'; ?>
+
+		<section class="error-section">
+			<div class="container">
+				<img src="/images/lock.svg" alt="Ошибка 401">
+				<p>
+					У вас нет прав для доступа к этому разделу сайта!<br>
+					Вероятно вы не зарегистрированы на сайте либо не вошли под своей учетной записью.
+				</p>
+				<a href="/login" class="btn">Вход на сайт</a>
+			</div>
+		</section>
+
+		<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+	</div>
+
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+</body>
+</html>

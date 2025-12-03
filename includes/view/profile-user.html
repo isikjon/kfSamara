@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title>Персональные данные — <?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+</head>
+
+<body>
+	<div class="main">
+
+		<?php require_once __COMPONENTS . 'header_simple.html'; ?>
+
+		<div class="container">
+
+			<section class="static-section profile-section order-section">
+				<a href="/profile" class="breadcrumbs"><img src="/images/icons/back.svg"> назад</a>
+				<h1>Персональные данные</h1>
+				<div class="content">
+					<form id="profile">
+						<div class="row row-double">
+							<label>
+								<span>Имя</span>
+								<input type="text" name="name" autocomplete="off" value="<?= $clientInfo->name ?>">
+							</label>
+						</div>
+						<div class="row row-double">
+							<label>
+								<span>Электронная почта</span>
+								<input type="email" name="email" autocomplete="off" value="<?= $clientInfo->email ?>">
+							</label>
+						</div>
+						<div class="row row-double">
+							<label>
+								<span>Телефон</span>
+								<input type="tel" name="phone" disabled="disabled" autocomplete="off" value="<?= helper::phoneFormatter($clientInfo->phone) ?>">
+							</label>
+						</div>
+						<?php if ($clientInfo->discount) { ?>
+						<div class="row row-double">
+							<label>
+								<span>Постоянная скидка</span>
+								<input type="text" name="rank" disabled="disabled" autocomplete="off" value="<?= $clientInfo->discount ?>%">
+							</label>
+						</div>
+						<?php } ?>
+						<?php if ($rank) { ?>
+						<div class="row row-double">
+							<label>
+								<span>Ваш статус</span>
+								<input type="text" name="rank" disabled="disabled" autocomplete="off" value="<?= $rank ?>">
+							</label>
+						</div>
+						<?php } ?>
+						<?php if (isset($daysout)) { ?>
+						<div class="row row-double">
+							<label>
+								<span>Статус сгорит через</span>
+								<input type="text" name="rank" disabled="disabled" autocomplete="off" value="<?= $daysout ?>">
+							</label>
+						</div>
+						<?php } ?>
+						<?php if (isset($rankType)) { ?>
+						<div class="row row-double mt30">
+							<h3>Возможности статуса</h3>
+						</div>
+						<div class="row row-double">
+							<ol class="gradient-list">
+								<?php if ($rankType === 1) { ?>
+										<li>Скидка 5%</li>
+								<?php } elseif ($rankType === 2) { ?>
+										<li>Скидка 10%</li>
+								<?php } elseif ($rankType === 3) { ?>
+										<li>Скидка 20%</li>
+										<li>Бесплатная доставка</li>
+								<?php } elseif ($rankType === 4) { ?>
+										<li>Скидка 25%</li>
+										<li>Бесплатная доставка</li>
+								<?php } ?>
+							</ol>
+						</div>
+						<?php } ?>
+						<div class="controls controls-order">
+							<button class="btn" onclick="return profileUpdate(<?= $clientInfo->id ?>)">Сохранить</button>
+						</div>
+						<div class="controls controls-order">
+							<button class="btn btn-delete" onclick="return profileDelete(<?= $clientInfo->id ?>)">Удалить</button>
+						</div>
+					</form>
+				</div>
+
+			</section>
+
+			<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+		</div>
+	</div>
+
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+	<script>
+		function profileUpdate(id) {
+			var name = $('#profile [name=name]').val(), email = $('.profile-section [name=email]').val();
+			$.post('/api/clients/update', {data:{name,email},conditions:[{k:'id',v:id}]});
+			location.href = '/profile';
+			return false;
+		}
+		function profileDelete(id) {
+			if (confirm('Вы уверенны что хотите удалить свой аккаунт?\r\nВсе ваши заказы булут потеряны!')) location.href = '/profile/logout';
+			return false;
+		}
+	</script>
+
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title>Вход в личный кабинет — <?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+	<script src="https://www.google.com/recaptcha/api.js?render=<?= __RECAPTCHA_V3_SECRET_KEY_FRONT ?>"></script>
+</head>
+<body>
+	<div class="main">
+
+		<?php require_once __COMPONENTS . 'header.html'; ?>
+
+		<div class="container">
+
+			<section class="static-section login-section">
+				<h1 class="login-title">Вход на сайт</h1>
+				<div class="content">
+					<p class="content-login">Введите номер мобильного телефона для входа в свой аккаунт или регистрации.</p>
+					<form id="login" method="post" onsubmit="return false">
+						<div class="form-row form-row-single">
+							<input type="tel" name="phone" placeholder="Мобильный телефон" autocomplete="off" autofocus="autofocus" />
+						</div>
+						<button type="button" class="btn btn-save" onclick="return login()">Далее</button>
+						<div class="notice">
+							<p>Нажимая кнопку "Далее", вы подтверждаете свое согласие на обработку персональных данных согласно <a href="/politika-konfidencialnosti" target="_blank">Политике конфиденциальности</a>.</p>
+						</div>
+					</form>
+					<form id="sms" style="display:none;" method="post" onsubmit="return false">
+						<div class="form-row form-row-single">
+							<input type="tel" name="code" placeholder="Код из СМС" autocomplete="off" maxlength="4" />
+						</div>
+						<button type="button" class="btn btn-save" onclick="return checkSMS()">Отправить</button>
+					</form>
+				</div>
+			</section>
+
+			<?php
+			/*
+			<br><br><span class="demo-login link">demo login</span>
+			<section class="static-section login-section page-login" style="display:none">
+				<div>
+					<h2 class="login-title" style="margin-bottom:15px">Вход на сайт</h2>
+					<form id="auth" method="post">
+						<div>Введите номер мобильного телефона для входа в свой аккаунт или регистрации.</div>
+						<div class="form-row form-row-single form-auth-phone">
+							<input type="tel" name="phone" placeholder="Мобильный телефон" autocomplete="off" required>
+						</div>
+						<div class="form-row form-row-single form-auth-code d-none">
+							<input type="tel" name="code" placeholder="Код из СМС" autocomplete="off" maxlength="4">
+						</div>
+						<div class="form-row form-row-single form-auth-password d-none">
+							<input type="password" name="password" placeholder="Пароль" pattern="\S{3,}" title="Введите от 3 до 64 символов, кроме пробелов" minlength="3" maxlength="64">
+						</div>
+						<div class="form-row form-row-single form-auth-newpassword d-none">
+							<input type="password" name="newpassword" placeholder="Новый пароль" pattern="\S{3,}" title="Введите от 3 до 64 символов, кроме пробелов" minlength="3" maxlength="64">
+						</div>
+						<div class="form-auth-repassword d-none"><span class="link">Забыли пароль?</span></div>
+						<div class="auth-notice"></div>
+						<div class="form-row form-row-single">
+							<button type="submit" class="btn btn-save form-auth-btn">Далее</button>
+							<div class="notice">
+								<small>Нажимая кнопку "Далее", вы подтверждаете свое согласие на обработку персональных данных согласно <a href="/politika-konfidencialnosti" class="link" target="_blank">Политике конфиденциальности</a>.</small>
+							</div>
+						</div>
+					</form>
+				</div>
+			</section>
+			<br><br>
+			*/
+			?>
+
+			<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+		</div>
+	</div>
+
+	<?php require_once __COMPONENTS . 'footer.html'; ?>
+	<?php require_once __COMPONENTS . 'alerts.html'; ?>
+
+	<script>
+		var backurl = '<?= isset($eo->uri->qs['back']) ? $eo->uri->qs['back'] : '' ?>';
+		$('[name=phone]').on('keydown', function(e) {
+			var key = e.charCode || e.keyCode || 0;
+			if (key === 8 || (key >= 48 && key <= 57) || (key >= 96 && key <= 105)) {
+				this.value = phoneFormatter(phoneNormalize(this.value));
+				return true;
+			}
+			return false;
+		});
+		var phone, errorText = '<p>Во время операции произошла ошибка!</p><p>Служба поддержки уже получила сообщение о вашей проблеме. В ближайшее время работоспособность восстановится!</p>';
+
+
+		$('.demo-login').on('click', function() {
+			$('.page-login').show();
+		});
+		$('.form-auth-repassword').on('click', function() {
+			$('.form-auth-password').addClass('d-none');
+			$('.form-auth-newpassword').removeClass('d-none');
+		});
+
+		$('#auth').on('submit', function (e) {
+			e.preventDefault();
+
+			$('.auth-notice').html(``);
+
+			let phone = $(this).find('input[name="phone"]').val();
+			let code = $(this).find('input[name="code"]').val();
+			let password = $(this).find('input[name="password"]').val();
+			let newpassword = $(this).find('input[name="newpassword"]').val();
+			phone = phone.replace(/\D/g, '');
+			
+			if (!phone || phone.length < 11) {
+				$('.auth-notice').html(`<div style="margin:20px 10px 10px;color:#f00;font-weight:600"><i style="background:#ff3a3a;color:#fff;border-radius:50%;padding:0 8px;margin-right:2px;display:inline-block">!</i> Введите корректно номер телефона!</div>`);
+			//} else if (phone && (!code || !newpassword)) {
+			//	$('.auth-notice').html(`<div style="margin:20px 10px 10px;color:#f00;font-weight:600"><i style="background:#ff3a3a;color:#fff;border-radius:50%;padding:0 8px;margin-right:2px;display:inline-block">!</i> Введите код и пароль!</div>`);
+			} else {
+				$.ajax({
+					url: "/api/clients/auth",
+					method: "POST",
+					data: {
+						do: 'auth',
+						phone: phone,
+						code: code,
+						password: password,
+						newpassword: newpassword,
+					},
+					beforeSend: function() {
+						//$('.form-auth-btn').prop('disabled', true);
+						$('.form-auth-phone input').prop('disabled', true);
+					},
+					success: function(response) {
+						if (response === 'get-password') {
+							$('.form-auth-password').removeClass('d-none');
+							$('.form-auth-btn').prop('disabled', false);
+							//$('.form-auth-repassword').removeClass('d-none');
+						}
+						if (response === 'get-code-newpassword') {
+							$('.form-auth-code').removeClass('d-none');
+							$('.form-auth-newpassword').removeClass('d-none');
+							$('.form-auth-btn').prop('disabled', false);
+						}
+						if (response === 'more-sms') {
+							$('.auth-notice').html(`<div style="margin:20px 10px 10px;color:#f00;font-weight:600"><i style="background:#ff3a3a;color:#fff;border-radius:50%;padding:0 8px;margin-right:2px;display:inline-block">!</i> Ошибка, слишком много отправок SMS, повторите позже!</div>`);
+						}
+						if (response === 'error-code') {
+							$('.auth-notice').html(`<div style="margin:20px 10px 10px;color:#f00;font-weight:600"><i style="background:#ff3a3a;color:#fff;border-radius:50%;padding:0 8px;margin-right:2px;display:inline-block">!</i> Ошибка, неверный код!</div>`);
+							$('.form-auth-btn').prop('disabled', false);
+						}
+						if (response === 'error-phone') {
+							$('.auth-notice').html(`<div style="margin:20px 10px 10px;color:#f00;font-weight:600"><i style="background:#ff3a3a;color:#fff;border-radius:50%;padding:0 8px;margin-right:2px;display:inline-block">!</i> Ошибка, введите номер телефона!</div>`);
+							$('.form-auth-btn').prop('disabled', false);
+						}
+						if (response === 'error-password') {
+							$('.auth-notice').html(`<div style="margin:20px 10px 10px;color:#f00;font-weight:600"><i style="background:#ff3a3a;color:#fff;border-radius:50%;padding:0 8px;margin-right:2px;display:inline-block">!</i> Ошибка, неверный пароль!</div>`);
+							$('.form-auth-btn').prop('disabled', false);
+						}
+					},
+					error: function(jqXHR, textStatus, errorThrown) {
+						console.error("AJAX error:", textStatus, errorThrown);
+						$('.auth-notice').html(`<div style="margin:20px 10px 10px;color:#f00;font-weight:600"><i style="background:#ff3a3a;color:#fff;border-radius:50%;padding:0 8px;margin-right:2px;display:inline-block">!</i> Ошибка отправки, повторите позже!</div>`);
+					},
+				});
+			}
+		});
+
+
+		function login() {
+			var $form = $('#login'), f = $.string2object($form.serialize()), iserror = false;
+			$form.find('.error-hint').remove();
+			$form.find('[iserror=true]').removeAttr('iserror');
+			iserror = errorCheck($form.find('[name=phone]'), 'Введите номер мобильного телефона', true, iserror);
+			if (iserror) return false;
+			phone = phoneNormalize(decodeURIComponent(f.phone));
+			try {
+				grecaptcha.ready(function() {
+					grecaptcha.execute('<?= __RECAPTCHA_V3_SECRET_KEY_FRONT ?>', {action: 'login'}).then(function(token) {
+						$.post('/api/clients/login', {data:{token,key:'<?= __SMS_KEY ?>',action:'login'},conditions:[{k:'phone',v:phone}]}, function(res) {
+							if (res.data) {
+								$('#login').fadeOut(function() {
+									$('#sms').fadeIn();
+									$('[name=code]').focus();
+									$('.content-login').html('На номер вашего мобильного телефона было отправлено СМС с кодом подтверждения.');
+								});
+							} else modalErrorOpen();
+						}, function(error) { modalErrorOpen(); });
+					});
+				});
+			} catch (ex) {
+				modalErrorOpen();
+			}
+			return false;
+		}
+		function checkSMS() {
+			var $form = $('#sms'), f = $.string2object($form.serialize()), iserror = false;
+			$form.find('.error-hint').remove();
+			$form.find('[iserror=true]').removeAttr('iserror');
+			iserror = errorCheck($form.find('[name=code]'), 'Введите код из СМС', true, iserror);
+			if (iserror) return false;
+			var refcode = localStorage.getItem('refcode');
+			$.post('/api/clients/smsCheck', {conditions:[{k:'phone',v:phone},{k:'code',v:f.code},{k:'refcode',v:refcode}]}, function(res) {
+				if (res.data) {
+					$.ls('user', res.data);
+					location.href = backurl || '/profile';
+				} else modalErrorOpen('Вы ввели неправильный код из СМС');
+			}, function(error) { modalErrorOpen(errorText); });
+			return false;
+		}
+	</script>
+
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+</body>
+</html>

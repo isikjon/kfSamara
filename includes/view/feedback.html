@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title>Задать вопрос — <?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+	<script src="//www.google.com/recaptcha/api.js" async defer></script>
+</head>
+
+<body>
+	<div class="main">
+
+		<?php require_once __COMPONENTS . 'header.html'; ?>
+
+		<div class="container">
+
+			<section class="static-section feedback-section">
+				<h1>Задать вопрос</h1>
+				<div class="feedback-form feedback-add">
+					<form id="feedback">
+						<div class="form-row">
+							<label>
+								<span>Представьтесь пожалуйста</span>
+								<input type="text" name="name" placeholder="Ваше имя" value="<?= $clientName ?>" autocomplete="off" />
+							</label>
+						</div>
+						<div class="form-row">
+							<label>
+								<span>Способ связи</span>
+								<input type="text" name="contact" placeholder="Телефон, эл.почта" autocomplete="off" />
+							</label>
+						</div>
+						<div class="form-row">
+							<label class="textarea">
+								<span>Сообщение</span>
+								<textarea name="message" placeholder="Опишите суть обращения"></textarea>
+							</label>
+						</div>
+						<div class="feedback-add-form-controls">
+							<input type="hidden" name="clientId" value="<?= $clientId ?>">
+							<button type="button" class="btn btn-save" onclick="return messageSend()">Отправить</button>
+							<div id="recaptcha" class="g-recaptcha" data-sitekey="6LclxzUfAAAAAP6vLr9hbeoBIhlHxFY2NSlX3Lsb" data-callback="onSubmitReCaptcha" data-size="invisible"></div>
+						</div>
+					</form>
+				</div>
+			</section>
+
+			<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+		</div>
+	</div>
+
+	<?php require_once __COMPONENTS . 'footer.html'; ?>
+	<?php require_once __COMPONENTS . 'alerts.html'; ?>
+
+	<script>
+		function messageSend() {
+			var $form = $('#feedback'), iserror = false;
+			$form.find('.error-hint').remove();
+			$form.find('[iserror=true]').removeAttr('iserror');
+			iserror = errorCheck($form.find('[name=name]'), 'Введите ваше имя', true, iserror);
+			iserror = errorCheck($form.find('[name=contact]'), 'Пожалуйста, заполните поле', true, iserror);
+			iserror = errorCheck($form.find('[name=message]'), 'Пожалуйста, заполните поле', true, iserror);
+			if (iserror) return false;
+			grecaptcha.execute();
+			return false;
+		}
+		function onSubmitReCaptcha() {
+			var $form = $('#feedback'), f = $.string2object($form.serialize());
+			var data = {
+				name:f.name,
+				contact:f.contact,
+				message:f.message
+			};
+			$.post('/api/feedbacks/add', {data:data}, function(res) {
+				modalSuccessOpen();
+			});
+			$.post('/send.php', data);
+			return false;
+		}
+	</script>
+
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+</body>
+</html>

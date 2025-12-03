@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title>Купить статус — <?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+</head>
+
+<body>
+	<div class="main">
+
+		<?php require_once __COMPONENTS . 'header_simple.html'; ?>
+
+		<div class="container">
+
+			<section class="static-section profile-section">
+				<a href="/profile" class="breadcrumbs"><img src="/images/icons/back.svg"> назад</a>
+				<h1>Купить статус</h1>
+				<div class="content">
+					<p>Статус можно заработать делая заказы, выйграть в соревонаниях или купить.</p>
+					<p>Каждый месяц статус подтверждается или обнулятся.</p>
+					<p>Начисление статуса за совершенные заказы происходит в начале следующего месяца.</p>
+					<div class="client-ranks">
+						<?php for ($i = 0, $j = sizeof($rankTypesAll); $i < $j; $i++) { ?>
+							<div class="rank">
+								<h3><?= $rankTypesAll[$i]->name ?></h3>
+								<div class="rank-info">
+									<div>скидка <?= $rankTypesAll[$i]->discount ?>%</div>
+									<?php if ($rankTypesAll[$i]->deliveryFree) { ?>
+										<div>бесплатная доставка</div>
+									<?php } ?>
+									<?php if ($rankTypesAll[$i]->isFirst) { ?>
+										<div>только для новых клиентов</div>
+									<?php } ?>
+								</div>
+								<?php if ($rankTypesAll[$i]->count) { ?>
+									<div>Для получения статуса нужно <span><?= $rankTypesAll[$i]->count ?></span> покупок в месяц или купить статус за <span><?= helper::moneyFormatter($rankTypesAll[$i]->price, false) ?> ₽</span></div>
+								<?php } else { ?>
+									<div>Купить статус за <span><?= helper::moneyFormatter($rankTypesAll[$i]->price, false) ?> ₽</span></div>
+								<?php } ?>
+									<button onclick="return rankPay(<?= $rankTypesAll[$i]->id ?>)" class="btn">Купить</button>
+							</div>
+						<?php } ?>
+					</div>
+				</div>
+
+			</section>
+
+			<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+		</div>
+	</div>
+
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+	<script>
+		var user = $.ls('user') || {};
+		if (!user.id) location.href = '/login';
+		function rankPay(id) {
+			location.href = `/payment/?id=${id}&type=status&clientId=${user.id}&source=<?= $paymentSourceType ?>`;
+		}
+	</script>
+
+</body>
+</html>

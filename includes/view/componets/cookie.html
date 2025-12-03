@@ -1,0 +1,20 @@
+<div class="cookie-notify">
+	<div class="cookie-notify-content">
+		<img src="/images/cookie.svg" />
+		<p>В целях предоставления качественных услуг Сайтом используется файлы Cookies, IP-адреса и другие данные необходимые для взаимодействия вашего браузера с Сайтом. Продолжая использовать данный ресурс, вы автоматически соглашаетесь с использованием данных технологий и обработку этих данных. <a href="/cookie">Подробнее о файлах cookie</a>.</p>
+		<button class="btn btn-black btn-cookie"><span>Хорошо</span></button>
+	</div>
+</div>
+<script>
+	$(function() {
+		if (!isiPad()) {
+			if ($.cookie('cookie-accept') === null) {
+				$('.cookie-notify').show();
+				$('.cookie-notify .btn-cookie').on('click', function () {
+					$.cookie('cookie-accept', 'yes', { expires:365 });
+					$(this).closest('.cookie-notify').fadeOut('fast');
+				});
+			}
+		}
+	});
+</script>

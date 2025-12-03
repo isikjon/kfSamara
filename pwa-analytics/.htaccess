@@ -1,0 +1,32 @@
+# PWA Analytics - URL Rewrite
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /pwa-analytics/
+    
+    # Если запрос не на существующий файл или директорию
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    
+    # Перенаправляем на index.php
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# Запрет доступа к views напрямую
+<FilesMatch "\.php$">
+    <If "%{REQUEST_URI} =~ m#/views/#">
+        Require all denied
+    </If>
+</FilesMatch>
+
+# Безопасность
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+

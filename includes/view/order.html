@@ -1,0 +1,1175 @@
+<?php
+	$isUseBalanceAllowed = settingGet('balance-use', $settingsAll);
+?>
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title>Сделать заказ — <?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+	<?= $paymentSourceType === TransactionPaymentSourceEnum::CLOUDPAYMENTS ? '<script src="https://widget.cloudpayments.ru/bundles/cloudpayments.js"></script>' : '' ?>
+</head>
+
+<body>
+
+	<?php if ($paymentSourceType === TransactionPaymentSourceEnum::CLOUDPAYMENTS) { ?>
+	<script>
+		var pay = function (orderId) {
+ 			var widget = new cp.CloudPayments();
+    		widget.pay('charge', {
+					publicId:'<?=  __CP_PUBLIC_ID ?>',
+					description:`Оплата заказа ${orderId} на kfsamara.ru`,
+					amount:order.priceFull,
+					currency:'RUB',
+					accountId:user.phone,
+					invoiceId:orderId,
+					email:user.email,
+					skin:'mini',
+					autoClose:10
+				},
+				{
+					onSuccess: function (options) {
+						console.log('onSuccess', options);
+						orderClear();
+						location.href = '/payment/success';
+					},
+					onFail: function (reason, options) {
+						console.log('onFail', reason, options);
+						buttonReset2();
+					},
+					onComplete: function (paymentResult, options) {
+						console.log('onComplete', paymentResult, options);
+					}
+				}
+			);
+		};
+	</script>
+	<?php } ?>
+
+	<div class="main">
+
+		<?php require_once __COMPONENTS . 'header.html'; ?>
+
+		<div class="container">
+
+			<section class="catalog-section">
+				<section class="products-section">
+					<section class="order-section">
+						<div class="no-contact none">
+							<b>Бесконтактная доставка</b>
+							<p>Курьер будет в перчатках и медицинской маске. Поставит пакет с заказом и отойдет на два метра.</p>
+						</div>
+						<?php
+							if ($isNoDispatcher) {
+						?>
+						<div class="no-dispatcher">
+							<b>Обратите внимание!</b>
+							<p>Пожалуйста заполняйте адрес максимально подробно, все что вы укажите в адресе и комментарии будет использовано для доставки.</p>
+						</div>
+						<?php
+							}
+						?>
+						<form id="order">
+							<h3>Телефон</h3>
+							<div class="row row-wide row-address">
+								<label>
+									<span class="row-title-empty"></span>
+									<input type="tel" name="phone" autocomplete="off" maxlength="18">
+								</label>
+							</div>
+							<div class="delivery-block">
+								<h3>Куда</h3>
+								<ul class="tabs">
+									<li class="active" data-id="0">в квартиру</li>
+									<li data-id="1">в частный дом</li>
+									<li data-id="2">в офис</li>
+								</ul>
+								<div class="row row-wide row-address">
+									<label>
+										<span>Адрес доставки</span>
+										<input type="text" name="address" autocomplete="off">
+									</label>
+									<div class="addresses-list-inner none"></div>
+								</div>
+								<div class="row row-items">
+									<label>
+										<span class="row-item-room-number">Квартира</span>
+										<input type="text" name="room" maxlength="4" autocomplete="off">
+									</label>
+									<label>
+										<span>Подъезд</span>
+										<input type="text" name="entrance" maxlength="2" autocomplete="off">
+									</label>
+									<label>
+										<span>Этаж</span>
+										<input type="text" name="floor" maxlength="2" autocomplete="off">
+									</label>
+									<label class="last label-intercom">
+										<span>Домофон</span>
+										<input type="text" name="intercom" maxlength="10" autocomplete="off">
+									</label>
+								</div>
+							</div>
+							<h3>Комментарии</h3>
+							<div class="row row-wide">
+								<label>
+									<span>Комментарий к заказу</span>
+									<input type="text" name="comment" autocomplete="off">
+								</label>
+							</div>
+							<div class="row-pack">
+								<div><b>Упаковка</b></div>
+								<label>
+									<input type="radio" name="package" value="Компактно">
+									<span>Компактно</span>
+								</label>
+								<label>
+									<input type="radio" name="package" value="Порционно">
+									<span>Порционно</span>
+								</label>
+							</div>
+							<?php if ($isOderOnDateAllow) { ?>
+								<div class="row-pack">
+									<div><b>Заказ на дату</b></div>
+									<label>
+										<input type="datetime-local" name="date" min="<?= date('Y-m-d H:i') ?>">
+									</label>
+								</div>
+							<?php } ?>
+							<?php if ($rankTypeInfo) { ?>
+								<h3>Статус: <?= $rankTypeInfo->name ?></h3>
+								<div class="row row-wide row-status">
+									<label>
+										<span class="row-title-empty"></span>
+										<span>скидка <?= $rankTypeInfo->discount ?>%<?= $rankTypeInfo->deliveryFree ? ', бесплатная доставка' : '' ?></span>
+									</label>
+								</div>
+							<?php } ?>
+							<h3>Промокод</h3>
+							<div class="row row-wide row-promocode">
+								<label>
+									<span class="row-title-empty"></span>
+									<input type="text" name="promoCode" autocomplete="off" maxlength="50">
+								</label>
+							</div>
+							<?php
+								if ($isUseBalanceAllowed) {
+							?>
+									<h3>Бонусы</h3>
+									<div class="row row-wide row-balance">
+										<label>
+											<span class="row-title-balance">У вас нет бонусов</span>
+										</label>
+									</div>
+							<?php
+								}
+							?>
+							<h3>Способы оплаты</h3>
+							<div class="row-payment row-payment-card">
+								<label>
+									<input type="radio" name="paymentType" value="0" checked="checked">
+									<span>Картой на сайте</span>
+								</label>
+								<div class="row-content">
+									<?php if ($paymentSourceType === TransactionPaymentSourceEnum::SBERBANK) { ?>
+										<p>Оплата происходит через ПАО СБЕРБАНК с использованием банковских карт платёжных систем</p>
+										<img src="/images/cards.svg" alt="">
+									<?php } else if ($paymentSourceType === TransactionPaymentSourceEnum::CLOUDPAYMENTS) { ?>
+										<p>Оплата происходит через сервис CloudPayments с использованием банковских карт платёжных систем</p>
+										<img src="/images/cards2.svg" alt="" width="300">
+									<?php } else if ($paymentSourceType === TransactionPaymentSourceEnum::TINKOFF) { ?>
+										<p>Оплата происходит через АО «Тинькофф Банк» с использованием банковских карт платёжных систем</p>
+										<img src="/images/cards.svg" alt="" width="300">
+									<?php } ?>
+								</div>
+							</div>
+							<div class="row-payment row-payment-cash none">
+								<label>
+									<input type="radio" name="paymentType" value="1">
+									<span>Наличными курьеру</span>
+								</label>
+								<div class="row-content none">
+									<p>Вы можете оплатить заказ при получении наличными</p>
+									<label class="surrender">
+										<span>Нужна сдача с суммы</span>
+										<select name="surrender">
+										</select>
+									</label>
+								</div>
+							</div>
+							<div class="row-payment row-payment-terminal none">
+								<label>
+									<input type="radio" name="paymentType" value="2">
+									<span>Курьеру через терминал</span>
+								</label>
+								<div class="row-content none">
+									<p>Вы можете оплатить заказ при получении картой через терминал, который будет у курьера</p>
+								</div>
+							</div>
+							<h3>Получение</h3>
+							<div class="row-payment row-pickup-delivery">
+								<label>
+									<input type="radio" name="deliveryType" value="0" checked="checked">
+									<span>Доставка</span>
+								</label>
+								<div class="row-content">
+									<p>Заказ доставит наш курьер</p>
+								</div>
+							</div>
+							<div class="row-payment row-pickup-pickup">
+								<label>
+									<input type="radio" name="deliveryType" value="1">
+									<span>Самовывоз</span>
+								</label>
+								<div class="row-content none"></div>
+							</div>
+							<h3>Статус</h3>
+							<div class="row-payment row-rank-amount">Заказ будет учтен при начислении статуса с следующем месяце</div>
+							<div class="controls controls-order">
+								<?php
+									if ($paymentSourceType === TransactionPaymentSourceEnum::CLOUDPAYMENTS) {
+										if ($cardInfo) {
+								?>
+											<button data-type="isquick" class="btn btn-title btn-cardold">
+												Оплатить картой <span class="is-mobile mobile-price"></span>
+												<div class="card"><?= $cardInfo['cardType'] . ' ' . $cardInfo['cardFirstSix'] . '******' . $cardInfo['cardLastFour'] ?></div>
+											</button>
+											<div>
+												<button class="btn btn-title btn-cardnew">
+													Оплатить новой картой
+													<div class="card">потребуется ввести реквизиты</div>
+												</button>
+											</div>
+								<?php
+										}
+										else {
+								?>
+											<button class="btn btn-title">Перейти к оплате<span class="is-mobile mobile-price"></span></button>
+								<?php
+										}
+									}
+									else {
+								?>
+									<button class="btn btn-title">Перейти к оплате<span class="is-mobile mobile-price"></span></button>
+								<?php
+									}
+								?>
+							</div>
+							<div class="order-overlay none"></div>
+						</form>
+					</section>
+				</section>
+				<section class="cart-section">
+					<div class="cart">
+						<div class="cart-content">
+							<h3>
+								Мой заказ
+								<?php if ($rankTypeInfo) { ?>
+									<div class="rank"><?= $rankTypeInfo->name ?></div>
+								<?php } ?>
+							</h3>
+							<div class="cart-items"></div>
+							<div class="cart-order-delivery-container"></div>
+							<div class="cart-order-cutlery-container"></div>
+							<div class="cart-order-discount-container"></div>
+							<div class="cart-order-usebalance-container"></div>
+							<div class="cart-sum">
+								<div class="delivery-time">Время доставки<div></div></div>
+								<div class="total-price">Итого<div></div></div>
+							</div>
+						</div>
+					</div>
+				</section>
+			</section>
+
+			<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+		</div>
+	</div>
+
+	<?php require_once __COMPONENTS . 'alerts.html'; ?>
+	<?php require_once __COMPONENTS . 'footer.html'; ?>
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+	<script>
+		var freeproductsList = <?= $freeproductsJSON ?>;
+		var bonusIsDeliveryFree = <?= $bonusIsDeliveryFree ? 'true' : 'false' ?>;
+	</script>
+
+	<script>
+		var cartmain = $.ls('cart') || [];
+		var cart = $.ls('cartfull') || [];
+		var order = $.ls('order') || [];
+		var user = $.ls('user') || {};
+		var address = $.ls('address');
+		var promocodes = null;
+		var ispromocode = false;
+		var usebalance = 0;
+		var isorderprocess = false;
+		var isclientpromocode = 0;
+		var paymentSourceType = <?= $paymentSourceType ?>;
+
+		var isaddressnotfull = false;
+
+		var paybuttonstore1 = null;
+		var paybuttonstore2 = null;
+
+		if (cart.length === 0 || order.length === 0) location.href = '/404';
+		if (freeproductsList.length) {
+			cart.push(...freeproductsList);
+			order.products = cart.map(function(v,i) { return `${i+1}. ${v.name}: ${v.priceDiscount||v.price} ₽ (${v.quantity||1} шт.)`; }).join('\r\n');
+		}
+
+		$('[name=phone]').val(user.phone ? phoneFormatter(user.phone) : null);
+
+		var paymentType = orderPaymentType.CARD;
+		var deliveryType = orderPickup.DELIVERY;
+
+		var adrType = addressType.APPARTMENTS;
+
+		if (address) addressSelectInner(address.latitude, address.longitude, address.address, true, false);
+		
+		function debounce(fn, delay) {
+			var timeoutId;
+			return function() {
+				var context = this;
+				var args = arguments;
+				clearTimeout(timeoutId);
+				timeoutId = setTimeout(function() {
+					fn.apply(context, args);
+				}, delay);
+			};
+		}
+		$(function() {
+			$('.tabs li').on('click', function() {
+				$('.tabs li').removeClass('active');
+				$(this).addClass('active');
+				adrType = parseInt($(this).data('id'));
+				var $root = $('#order');
+				$root.find('[name=room]').removeAttr('issuccess').removeAttr('iserror').val('');
+				$root.find('[name=entrance]').removeAttr('issuccess').removeAttr('iserror').val('');
+				$root.find('[name=floor]').removeAttr('issuccess').removeAttr('iserror').val('');
+				$root.find('[name=intercom]').removeAttr('issuccess').removeAttr('iserror').val('');
+				$('.row-items').find('.error-hint').remove();
+				if (adrType === addressType.APPARTMENTS) {
+					$('.row-items').removeClass('none');
+					$('.row-items').removeClass('row-office');
+					$('.label-intercom').removeClass('none');
+					$('.row-item-room-number').text('Квартира');
+				}
+				if (adrType === addressType.HOUSE) {
+					$('.row-items').addClass('none');
+				}
+				if (adrType === addressType.OFFICE) {
+					$('.row-items').removeClass('none');
+					$('.row-items').addClass('row-office');
+					$('.label-intercom').addClass('none');
+					$('.row-item-room-number').text('Офис')
+				}
+			});
+			<?php if ($isUseBalanceAllowed) { ?>
+				if (user && user.id) {
+					$.post('/api/clients/get', {conditions:[{k:'id',v:user.id}]}, function(res) {
+						if (res && res.data && res.data.length > 0) {
+							user.balance = res.data[0].balance;
+							if (user.balance > 0) {
+								$('.display-balance').html(`${user.balance} ₽`);
+							} else {
+								$('.row-balance').html(`<label>
+									<span class="row-title-balance">У вас нет бонусов</span>
+								</label>`);
+							}
+						}
+					});
+				}
+				if (user.balance > 0) {
+					$('.row-balance').html(`<label>
+						<span class="row-title-balance">У вас есть бонусов на <b class="display-balance"></b></span>
+						<input type="checkbox" name="useBalance" />
+						<span class="useBalance">Использовать бонусы</span>
+					</label>`);
+				} else {
+					$('.row-balance').html(`<label>
+						<span class="row-title-balance">У вас нет бонусов</span>
+					</label>`);
+				}
+			<?php } ?>
+			var addressGeocodeDebounced = debounce(function() {
+				var text = this.value;
+				address.address = text;
+				var $root = $('.addresses-list-inner');
+				$root.empty();
+				address = {...address,address:text,latitude:0,longitude:0};
+				if (text.length < 1) {
+					$root.addClass('none');
+					return false;
+				}
+				text = `${defaultCity}, ${text}`;
+				$.ajax({
+					url:`https://geocode-maps.yandex.ru/1.x/?apikey=<?= __MAP_KEY_YANDEX ?>&format=json&lang=ru_RU&geocode=${encodeURIComponent(text)}`,
+					//url:`https://kfsamara.ru/yandex_geocoder.php?address=${encodeURIComponent(text)}`,
+					type:'GET',
+					mode:'cors',
+					error: function(res) {
+					    console.log(11111, res)
+					    modalErrorOpen(res.responseJSON.error);
+					},
+					success:function(res) {
+						try {
+							var addresses = [];
+							if (res) {
+							    /*
+							    if (res.error) {
+							        modalErrorOpen(res.error);
+							        return;
+							    }
+							    */
+								res.response.GeoObjectCollection.featureMember.forEach(function(v) {
+									var name = v.GeoObject.name, description = v.GeoObject.description, ishouse = v.GeoObject.metaDataProperty.GeocoderMetaData.kind === 'house';
+									if (name) {
+										var adr = {latitude:parseFloat(v.GeoObject.Point.pos.split(' ')[1]),longitude:parseFloat(v.GeoObject.Point.pos.split(' ')[0]),name,description,ishouse};
+										addresses.push(adr);
+									}
+								});
+								//var addresses = [{name:res.address,latitude:res.coordinates.lat,longitude:res.coordinates.lon}];
+								var output = '';
+								$.each(addresses, function(i, v) {
+									//output += `<li onclick="addressSelectInner(${v.latitude}, ${v.longitude}, '${v.name}', ${v.ishouse}, true)">${v.name}<span>${v.description}</span></li>`;
+									output += `<li onclick="addressSelectInner(${v.latitude}, ${v.longitude}, '${v.name}', ${v.ishouse}, true)">${v.name}</li>`;
+								});
+								if (output) {
+									$root.removeClass('none');
+									$root.html(`<ul>${output}</ul>`);
+								}
+							}
+						} catch(ex) {
+							console.log(666, ex);
+						}
+					}
+				});
+			}, 500);
+			$('[name=address]').on('keyup', function(res) {
+				addressGeocodeDebounced.call(this);
+			});
+			var delay = (function() {
+				var timer = 0;
+				return function(callback, ms) {
+					clearTimeout(timer);
+					timer = setTimeout(callback, ms);
+				};
+			})();
+			$input = $('[name=useBalance]');
+			$input.on('change', function() {
+				var checkbox = $('[name=useBalance]');
+				usebalance = checkbox.prop('checked');
+				$input.removeAttr('issuccess').removeAttr('iserror');
+				order.useBalance = usebalance ? user.balance : 0;
+				delay(function() {
+					cartShow(cart);
+				}, 500);
+			});
+			$input = $('[name=promoCode]');
+			$input.on('keyup', function() {
+				promocodes = null;
+				ispromocode = false;
+				$input.removeAttr('issuccess').removeAttr('iserror');
+				if (this.value.length === 0) {
+					cartShow(cart);
+					return;
+				}
+				var code = this.value.toUpperCase();
+				code = code ? code.trim() : '';
+				this.value = code;
+				delay(function() {
+					var $root = $('#order'), iserror = false;
+					$.post('/api/promocodes/check', {code}, function(res) {
+						if (res.code === 0 && res.data) {
+							promocodes = res.data;
+							$input.attr('issuccess', true);
+							ispromocode = true;
+						} else {
+							checkPersonalPromoCode($root, $input, iserror, code);
+							//$input.attr('iserror', true);
+						}
+						cartShow(cart);
+					}).then(() => {
+						if (ispromocode) {
+							$input.removeAttr('issuccess').removeAttr('iserror');
+							$input.attr('issuccess', true);
+						}
+					});
+				}, 2000);
+			});
+			$('[name=paymentType]').on('click', function() {
+				var p = parseInt(this.value);
+				if (p !== orderPaymentType.CARD) {
+					if (!paybuttonstore1 && !paybuttonstore2) {
+						paybuttonstore1 = $('.btn-cardold').html();
+						paybuttonstore2 = $('.btn-cardnew').html();
+					}
+				}
+				paymentType = p;
+				if (paymentType === orderPaymentType.CARD) {
+					$('.row-payment-card .row-content').removeClass('none');
+					$('.row-payment-cash .row-content').addClass('none');
+					$('.row-payment-terminal .row-content').addClass('none');
+					$('.controls-order div').removeClass('none');
+					if (paybuttonstore1 && paybuttonstore2) {
+						$('.btn-cardold').html(paybuttonstore1);
+						$('.btn-cardnew').html(paybuttonstore2);
+					}
+					if ($('.btn-cardold').length === 0)
+						$('.btn-title').html('Перейти к оплате<span class="is-mobile mobile-price"></span>');
+					cartShow(cart);
+				}
+				else if (paymentType === orderPaymentType.CASH) {
+					$('.row-payment-cash .row-content').removeClass('none');
+					$('.row-payment-card .row-content').addClass('none');
+					$('.row-payment-terminal .row-content').addClass('none');
+					$('.controls-order div').addClass('none');
+					$('.btn-title').text('Создать заказ');
+				} else {
+					$('.row-payment-cash .row-content').addClass('none');
+					$('.row-payment-card .row-content').addClass('none');
+					$('.row-payment-terminal .row-content').removeClass('none');
+					$('.controls-order div').addClass('none');
+					$('.btn-title').text('Создать заказ');
+				}
+			});
+			$('[name=deliveryType]').on('click', function() {
+				deliveryType = parseInt(this.value);
+				var info = 'Заказ будет учтен при начислении статуса с следующем месяце';
+				if (deliveryType === orderPickup.DELIVERY) {
+					$('.row-pickup-delivery .row-content').removeClass('none');
+					$('.row-pickup-pickup .row-content').addClass('none');
+					$('.delivery-block').removeClass('none');
+				} else {
+					$('.row-pickup-pickup .row-content').removeClass('none');
+					$('.row-pickup-delivery .row-content').addClass('none');
+					let text = `<div class="row-addresses"><label><span>Выберите пунк выдачи заказа:</span></label></div>`;
+					$.each(areasList, function(i, v) {
+						text += `<div class="row-addresses">`;
+						text += `<label class="radio" for="address-`+v['id']+`">`;
+						text += `<input type="radio" id="address-`+v['id']+`" name="areaId" value="`+v['id']+`" `+(v['id']===1?`checked`:``)+`/>`;
+						text += `<span>`+v['address']+`</span>`;
+						text += `<div>Время работы: `+v['workTime']+`</div>`
+						text += `</label>`;
+						text += `</div>`;
+					});
+					$('.row-pickup-pickup .row-content').html(text);
+					$('.delivery-block').addClass('none');
+					var rankMinAmount = settingGet('rank-pickup-amount'), priceFull = priceTotalGet(order);
+					if (priceFull < rankMinAmount) info = `Заказ меньше ${rankMinAmount} ₽, он не будет учтен при присвоении статуса в следующем месяце.</div><div>`;
+				}
+				$('.row-rank-amount').html(info);
+				cartShow(cart);
+			});
+			$('#order .controls-order .btn').on('click', function() {
+				var isquick = $(this).attr('data-type') === 'isquick';
+				if (isorderprocess) return false;
+				var $root = $('#order'), iserror = false;
+				$root.find('.error-hint').remove();
+				$root.find('[iserror=true]').removeAttr('iserror');
+				iserror = errorCheck($root.find('[name=phone]'), 'Введите телефон для связи', true, iserror);
+				if (!iserror) iserror = errorRegexCheck($root.find('[name=phone]'), 'Неверный номер телефона', true, iserror, 'phone');
+				var phone = phoneNormalize($root.find('[name=phone]').val());
+				user.phone = phone;
+				if (paymentType === orderPaymentType.CASH) {
+					if (deliveryType === orderPickup.DELIVERY) {
+						if (!iserror) {
+							iserror = errorCheck($root.find('[name=surrender]'), 'Не заполнено', true, iserror);
+							if (iserror)
+								return false;
+						}
+					}
+				}
+				if (deliveryType === orderPickup.DELIVERY) {
+					iserror = errorCheck($root.find('[name=address]'), 'Введите адрес доставки', true, iserror);
+					if (adrType !== addressType.HOUSE) {
+						iserror = errorCheck($root.find('[name=room]'), 'Не заполнено', true, iserror);
+						iserror = errorCheck($root.find('[name=entrance]'), 'Не заполнено', true, iserror);
+						iserror = errorCheck($root.find('[name=floor]'), 'Не заполнено', true, iserror);
+					}
+					if (iserror) return scrollTop();
+					var adr = clientAddressesList.find(function(f) { return f.address === address.address; });
+					var street = addressClean(address.address);
+					if (!street) {
+						$root.find('[name=address]').attr('iserror', true).focus();
+						errorHitSet($root.find('[name=address]'), 'Введите адрес доставки');
+						return scrollTop();
+					}
+					if (isaddressnotfull) {
+						$root.find('[name=address]').attr('iserror', true).focus();
+						errorHitSet($root.find('[name=address]'), 'Адрес не полный, укажите дом');
+						return scrollTop();
+					}
+					if (address.latitude === 0) {
+						$root.find('[name=address]').attr('iserror', true).focus();
+						errorHitSet($root.find('[name=address]'), 'Адрес доставки заполнен неверно');
+						return scrollTop();
+					}
+					if (!isaddressinner) {
+						$root.find('[name=address]').attr('iserror', true).focus();
+						errorHitSet($root.find('[name=address]'), 'Доставка по выбранному адресу не доступна');
+						return scrollTop();
+					}
+					if (adr) {
+						adr.address = street;
+						adr.room = $root.find('[name=room]').val();
+						adr.entrance = $root.find('[name=entrance]').val();
+						adr.intercom = $root.find('[name=intercom]').val();
+						adr.floor = $root.find('[name=floor]').val();
+						adr.comment = $root.find('[name=comment]').val();
+						adr.latitude = address.latitude
+						adr.longitude = address.longitude;
+					}
+					var data = adr || {
+						address:street,
+						room:$root.find('[name=room]').val(),
+						entrance:$root.find('[name=entrance]').val(),
+						intercom:$root.find('[name=intercom]').val(),
+						floor:$root.find('[name=floor]').val(),
+						comment:$root.find('[name=comment]').val(),
+						latitude:address.latitude,
+						longitude:address.longitude,
+						status:commonStatus.ACTIVE
+					};
+					if (user.id) {
+						data.clientId = user.id;
+						if (adr) {
+							data = {...data,room:data.room,entrance:data.entrance,intercom:data.intercom,floor:data.floor,comment:data.comment};
+							$.post('/api/clientaddresses/update', {data,conditions:[{k:'id',v:data.id}]});
+							$.ls('address', data);
+							orderAdd(data, isquick);
+						} else {
+							$.post('/api/clientaddresses/add', {data}, function(res) {
+								data.id = parseInt(res.data.id);
+								$.ls('address', data);
+								orderAdd(data, isquick);
+							});
+						}
+					} else {
+						orderAdd(data, isquick);
+					}
+				} else {
+					if (iserror) return scrollTop();
+					var data = {
+						address:'',
+						status:commonStatus.ACTIVE
+					};
+					orderAdd(data, isquick);
+				}
+				return false;
+			});
+			$('[name=phone]').on('keydown', function(e) {
+				var key = e.charCode || e.keyCode || 0;
+				if (key === 8 || (key >= 48 && key <= 57) || (key >= 96 && key <= 105)) {
+					this.value = phoneFormatter(phoneNormalize(this.value));
+					return true;
+				}
+				return false;
+			});
+			$('[name=phone]').on('keyup', function(e) {
+				var phone = phoneNormalize(this.value);
+				if (phone && phone.length === 11) $(this).attr('issuccess', true);
+				else $(this).removeAttr('issuccess');
+			});
+			var min = settingGet('delivery-time-min'), max = settingGet('delivery-time-max');
+			$('.cart-sum .delivery-time div').text(`${min/60} – ${max/60} мин`);
+			$('#order [name=address]').val(addressClean(address.address));
+			$('#order [name=floor]').val(address.floor);
+			$('#order [name=room]').val(address.room);
+			$('#order [name=entrance]').val(address.entrance);
+			$('#order [name=intercom]').val(address.intercom);
+			$('#order [name=comment]').val(address.comment);
+			cartShow(cart);
+			var options = surrenderGet();
+			var surrender = $('#order').find('[name=surrender]');
+			surrender.append(`<option value=""></option>`);
+			options.forEach(function(v) {
+				surrender.append(`<option value="${v}">${v} ₽</option>`);
+			});
+			surrender.append(`<option value="0">без сдачи</option>`);
+		});
+		function checkPersonalPromoCode($root, $input, iserror, code) {
+			$.post('/api/clientpromocodes/checkPersonal', {code}, function(res) {
+				promocodes = null;
+				if (res.code === 0 && res.data) {
+					promocodes = res.data;
+					isclientpromocode = res.data.discount;
+					$input.attr('issuccess', true);
+					ispromocode = true;
+					$root.find('.error-hint').remove();
+				} else $input.attr('iserror', true);
+				cartShow(cart);
+			}).then(() => {
+				if (ispromocode) {
+					if (promocodes.clientId !== user.id && isclientpromocode) {
+						promocodes = null;
+						$root.find('.error-hint').remove();
+						if (!user || !user.id) {
+							errorHitSet($root.find('[name=promoCode]'), 'Авторизируйтесь для использования пользовательского промокода');
+							iserror = errorCheck($root.find('[name=promoCode]'), 'Авторизируйтесь для использования пользовательского промокода', true, iserror);
+						} else {
+							errorHitSet($root.find('[name=promoCode]'), 'Вы не можете использовать чужой персональный промокод');
+							iserror = errorCheck($root.find('[name=promoCode]'), 'Вы не можете использовать чужой персональный промокод', true, iserror);
+						}
+						$input.removeAttr('issuccess').removeAttr('iserror');
+						$input.attr('iserror', true);
+						cartShow(cart);
+					} else {
+						$input.removeAttr('issuccess').removeAttr('iserror');
+						$input.attr('issuccess', true);
+						$root.find('.error-hint').remove();
+					}
+				}
+			});
+		}
+		function scrollTop() {
+			$('html, body').animate({scrollTop:0}, 0);
+			return false;
+		}
+		function addressCombine(address) {
+			var addressfull = [address.address.replace('ул.', '').trim()];
+			if (address.room) addressfull.push(adrType === addressType.OFFICE ? `офис ${address.room}` : `кв. ${address.room}`);
+			if (address.entrance) addressfull.push(`подъезд ${address.entrance}`);
+			if (address.floor) addressfull.push(`этаж ${address.floor}`);
+			if (address.intercom) addressfull.push(`домофон ${address.intercom}`);
+			return addressfull.join(', ');
+		}
+		function addressClean(address) {
+			if (address) {
+				var address = address.replace(defaultCity, '');
+				address = address.trim();
+				return address;
+			}
+			return;
+		}
+		function minDateGet() {
+			var date = new Date();
+			date.setHours(date.getHours() + 2);
+			date.setMinutes(date.getMinutes() + 10);
+			return date;
+		}
+		function minDatePickupGet() {
+			var date = new Date();
+			date.setMinutes(date.getMinutes() + 30);
+			return date;
+		}
+		function workTimeGet() {
+			var defaultWorkTime = {start:1120,end:2200,time:'11:20 - 22:00'};
+			var areaId = $('#order').find('input[type=radio][name=areaId]:checked').val();
+			if (deliveryType === orderPickup.DELIVERY) return defaultWorkTime;
+			var area = areasList.find(f => f.id === areaId);
+			if (!area) return defaultWorkTime;
+			var wt = (deliveryType === orderPickup.DELIVERY ? area.deliveryTime : area.pickupTime).split(',');
+			var time = (deliveryType === orderPickup.DELIVERY ? area.deliveryTime : area.pickupTime).replace(',', ' - ');
+			return {start:parseInt(wt[0].replace(':', '')),end:parseInt(wt[1].replace(':', '')),time};
+		}
+		function surrenderGet() {
+			var price = order.priceFull;
+			var near =  Math.ceil(price / 100) * 100;
+			if (near < 500) return [500,1000,2000,5000];
+			if (near >= 500 && near < 1000) return [near,1000,2000,5000];
+			if (near >= 1000 && near < 2000) return [near,2000,5000];
+			if (near >= 2000 && near < 5000) return [near,5000];
+			return [near];
+		}
+		function orderAdd(address, isquick) {
+			var ids = cart.map(function(v,i) {
+				return v.id;
+			});
+			if (!ids || ids.length === 0) ids = [];
+			var delivery = $.ls('delivery');
+			$.post('/api/products/actualCheck', {ids,areaId:delivery.id}, function(res) {
+				if (res.data.inactive.length) {
+					modalErrorOpen('Заказ не может быть выполнен! Некоторые позиции заказа сейчас недоступны и были удалены из корзины!','<div class="button" onclick="location.href=\'/\'">На главную</div>');
+					var c = [];
+					cart.forEach(function(v,i) {
+						var item = res.data.active.find(function(v2) {
+							return v2.id === v.id;
+						});
+						if (item) c.push(v);
+					});
+					cart = c;
+					$.ls('cartfull', cart);
+					var c = [];
+					cartmain.forEach(function(v,i) {
+						var item = res.data.active.find(function(v2) {
+							return v2.id === v.id;
+						});
+						if (item) c.push(v);
+					});
+					cart = c;
+					$.ls('cart', cart);
+					return;
+				}
+				var $root = $('#order');
+				var surrender = parseInt($root.find('[name=surrender]').val());
+				var pack = $root.find('input[type=radio][name=package]:checked').val();
+				var date = $root.find('[name=date]').val();
+				date = date ? Math.round(new Date(date).getTime() / 1000) : null;
+				if (date) {
+					var mindate = timestampGet(deliveryType === orderPickup.PICKUP ? minDatePickupGet() : minDateGet());
+					if (date < mindate) {
+						var text = deliveryType === orderPickup.PICKUP ? `Дата и время доставки не могут быть раньше<br><b>${dateGet(mindate, {showTime:true,showMonthFullName:true,yearHide:true})}</b>` : `Дата и время не могут быть раньше<br><b>${dateGet(mindate, {showTime:true,showMonthFullName:true,yearHide:true})}</b>`;
+						modalErrorOpen(text);
+						scrollTop();
+						return;
+					}
+					var now = new Date(date*1000);
+					var time = parseInt(`${now.getHours()}${zeroPad(now.getMinutes(), 2)}`);
+					var wt = workTimeGet();
+					if (time < wt.start || time > wt.end) {
+						var text = deliveryType === orderPickup.PICKUP ? `Забрать заказ можно в рабочие часы с ${wt.time.replace('-', 'до')}` : `Заказ может быть доставлен только в рабочие часы с ${wt.time.replace('-', 'до')}`;
+						modalErrorOpen(text);
+						scrollTop();
+						return;
+					}
+				}
+				var comment = $root.find('[name=comment]').val();
+				comment = `${comment?comment:''} ${pack||''}`.trim();
+				var data = {
+					...order,
+					phone:user.phone,
+					address:addressCombine(address),
+					latitude:address.latitude,
+					longitude:address.longitude,
+					paymentType,
+					isPickup:deliveryType,
+					comment,
+					type:orderType.CLIENT,
+					target:targetType.WEBSITE,
+					platform:'web site',
+					version:apiVersion,
+					delayMode:parseInt(settingCodeAreaGet('delivery-delay', delivery.id).value)
+				};
+				if (surrender) data.surrender = surrender;
+				if (paymentType !== orderPaymentType.CARD && paymentType !== orderPaymentType.CASH) {
+					data.paymentType = orderPaymentType.CASH;
+					data.isTerminal = 1;
+				}
+				if (paymentType === orderPaymentType.CARD) data.transactionPaymentSource = paymentSourceType;
+				if (deliveryType === orderPickup.PICKUP) {
+					var areaId = $root.find('input[type=radio][name=areaId]:checked').val();
+					if (areaId) {
+						var area = areasList.find(function(f) { return f.id === parseInt(areaId); });
+						data.latitude = area.latitude;
+						data.longitude = area.longitude;
+						data.address = area.address;
+					}
+				}
+				if (date) data.date = date;
+				if (user.id) {
+					data.clientId = user.id;
+					data.clientName = user.name;
+				}
+				if (promocodes && order.price >= settingGet('min-sum-for-promocode')) {
+					if (isclientpromocode) {
+						data.promoCodeId = promocodes.id;
+						data.promoCode = promocodes.code;
+						data.promoCodeDiscount = promocodes.type === 1 ? undefined : promocodes.discount;
+						data.promoCodeDiscountPercent = promocodes.type === 1 ? promocodes.discount : undefined;
+					} else {
+						data.promoCodeId = promocodes.id;
+						data.promoCode = promocodes.code;
+						data.promoCodeDiscount = promocodes.discount;
+						data.promoCodeDiscountPercent = promocodes.discountPercent;
+					}
+				}
+				if (bonusIsDeliveryFree) data.deliveryIsFree = true;
+				if (paymentSourceType !== transactionPaymentSource.CLOUDPAYMENTS) $('.btn-title').addClass('btn-title-disable').html('Идет обработка заказа<img src="/images/loader.svg" alt="">');
+				$('.order-overlay').removeClass('none');
+				isorderprocess = true;
+				$.ls('user', user);
+				$.post('/api/orders/priceCheck', {data,cart}, function(res) {
+					$.post('/api/orders/create', {data,cart}, function(res) {
+						isorderprocess = false;
+						var orderId = parseInt(res.data.id);
+						console.log('orderId', orderId);
+						if (paymentType === orderPaymentType.CARD) {
+							if (paymentSourceType === transactionPaymentSource.CLOUDPAYMENTS) {
+								if (isquick) {
+									$.post('/api/clientcards/pay', {clientId:user.id,orderId,amount:order.priceFull,phone:user.phone}, function(res) {
+										orderClear();
+										location.href = '/payment/success';
+									},
+									function(err) {
+										console.log(666, err);
+										modalErrorOpen('Платеж не выполнен! Попробуйте использовать другую карту или способ оплаты');
+										buttonReset2();
+									});
+								} else pay(orderId);
+							} else {
+								$('.btn-title').html('Перенаправляем&hellip;');
+								orderClear();
+								location.href = '/payment/?id=' + orderId + '&source=' + paymentSourceType;
+							}
+						} else {
+							orderClear();
+							location.href = '/payment/success';
+						}
+					}, function(err) {
+						if (err.status === 403) {
+							location.href = '/orderout';
+							return;
+						}
+						isorderprocess = false;
+						if (err.responseText.indexOf('Order.create minimumAmount') !== -1) {
+							var delivery = $.ls('delivery');
+							var min =  delivery ? delivery.minimumAmount : settingGet('delivery-cost');
+							modalErrorOpen(`Минимальная сумма заказа по адресу <b>${address.address}</b> составляет <b>${min} ₽</b>`);
+							buttonReset();
+							return;
+						}
+						location.href = '/payment/fail';
+					});
+				}, function(err) {
+					if (err.responseText.indexOf('Order.priceCheck minimumAmount') !== -1) {
+						var delivery = $.ls('delivery');
+						var min =  delivery ? delivery.minimumAmount : settingGet('delivery-cost');
+						modalErrorOpen(`Минимальная сумма заказа по адресу <b>${address.address}</b> составляет <b>${min} ₽</b>`);
+						buttonReset();
+						return;
+					}
+					modalErrorOpen('Сожалеем, но некоторые позиции в корзине были обновлены или удалены, пожалуйста, проверьте корзину и повторите заказ','<div class="button" onclick="return priceError()">На главную</div>');
+					buttonReset();
+					return;
+				});
+			});
+		}
+		function priceError() {
+			orderClear();
+			location.href = '/';
+			return false;
+		}
+		function buttonReset() {
+			$('.btn-title').removeClass('btn-title-disable').html('Перейти к оплате');
+			$('.order-overlay').addClass('none');
+			isorderprocess = false;
+		}
+		function buttonReset2() {
+			$('.order-overlay').addClass('none');
+			isorderprocess = false;
+		}
+		function orderClear() {
+			$.ls('cart', null);
+			$.ls('cartfull', null);
+			$.ls('order', null);
+		}
+		function cartShow(cart) {
+			var $cart = $('.cart-items');
+			var delivery = $.ls('delivery');
+			var output = '';
+			cart.forEach(function(v) {
+				output += `<li>
+					<div class="name">${v.name}<span>${v.measure ? v.measure : ''} ${v.measure ? measureTypeName[v.measureType] : ''}</span></div>
+					<div class="counter">
+						<div class="count">${v.quantity}</div>
+					</div>
+					<div class="price">${priceGet(v)} ₽</div>
+				</li>`;
+			});
+			$cart.html(`<ul class="products">${output}</ul>`);
+			output = deliveryType === orderPickup.PICKUP || isDeliveryFree(order.price) ?
+				(deliveryType === orderPickup.PICKUP ? '<div class="freedelivery">Самовывоз</div>' :
+					`<div class="freedelivery">Заказ будет доставлен бесплатно${bonusIsDeliveryFree ? '<div>Выйгрыш в «Колесо фортуны»</div>' : ''}</div>`) :
+						`<div class="delivery">
+							Стоимость доставки
+							<div>Для бесплатной доставки заказжите еще на ${needToFreeDelivery(order.price)} ₽</div>
+						</div>
+						<div class="delivery-price">${deliveryGet()} ₽</div>`;
+			if (deliveryType === orderPickup.DELIVERY && delivery.alwaysPaid)
+				output = `<div class="delivery">Стоимость доставки</div><div class="delivery-price">${deliveryGet()} ₽</div>`;
+			$('.cart-order-delivery-container').html(`<div class="cart-order-delivery">${output}</div>`);
+			output = `<div class="cutlery">
+				Количество приборов
+				<div>Одноразовые приборы и салфетки</div>
+			</div>
+			<div>${order.cutlery}</div>`;
+			$('.cart-order-cutlery-container').html(`<div class="cart-order-cutlery">${output}</div>`);
+			$('.cart-order-discount-container').empty();
+			var discount, prefix;
+			if (usebalance) {
+				output = `<div class="discountname">
+					<div>Использовано бонусов</div>
+				</div>
+				<div class="discount-price">${user.balance} ₽</div>`;
+				$('.cart-order-usebalance-container').html(`<div class="cart-order-discount">${output}</div>`);
+			} else {
+				$('.cart-order-usebalance-container').empty();
+			}
+			if (user.discount) {
+				discount = Math.ceil((order.price * user.discount) / 100);
+				order.priceDiscount = order.price - discount;
+				prefix = ` -${user.discount}% (${discount} ₽)`;
+				output = `<div class="discountname">
+					Постоянная скидка <b>${user.discount}%</b>
+					<div>${`скидка ${prefix}`}</div>
+				</div>
+				<div class="discount-price">${discount} ₽</div>`;
+				$('.cart-order-discount-container').html(`<div class="cart-order-discount">${output}</div>`);
+			}
+			if (rankTypeInfo) {
+				discount = Math.ceil((order.price * rankTypeInfo.discount) / 100);
+				order.priceDiscount = order.price - discount;
+				if (rankTypeInfo.deliveryFree) order.deliveryFree = true;
+				prefix = ` -${rankTypeInfo.discount}% (${discount} ₽)`;
+				output = `<div class="discountname">
+					Скидка для статуса <b>${rankTypeInfo.name}</b>
+					<div>${`скидка ${prefix}`}</div>
+				</div>
+				<div class="discount-price">${discount} ₽</div>`;
+				$('.cart-order-discount-container').html(`<div class="cart-order-discount">${output}</div>`);
+			}
+			if (promocodes) {
+				var promocodeserror = false;
+				if (promocodes.discount > order.price) {
+					output = `<div class="discountname discountname-error">
+						Сумма заказа меньше суммы скидки
+					</div>`;
+					$('.cart-order-discount-container').html(`<div class="cart-order-discount">${output}</div>`);
+					promocodeserror = true;
+				} else if (order.price < settingGet('min-sum-for-promocode')) {
+					output = `<div class="discountname discountname-error">
+						Сумма заказа должна быть не менее ${settingGet('min-sum-for-promocode')} ₽
+					</div>`;
+					$('.cart-order-discount-container').html(`<div class="cart-order-discount">${output}</div>`);
+					promocodeserror = true;
+				} else {
+					if ((promocodes.discount && promocodes.type !== 1) || (isclientpromocode !== 0 && promocodes.type === 0)) {
+						discount = promocodes.discount;
+						order.pricePromoDiscount = order.price - discount;
+						prefix = ` -${promocodes.discount} ₽`;
+					}
+					else if (promocodes.discountPercent) {
+						discount = Math.ceil((order.price * promocodes.discountPercent) / 100);
+						order.pricePromoDiscount = order.price - discount;
+						prefix = ` -${promocodes.discountPercent}% (${discount} ₽)`;
+					} else if (promocodes.type === 1 && isclientpromocode) {
+						discount = Math.ceil((order.price * isclientpromocode) / 100);
+						order.pricePromoDiscount = order.price - discount;
+						prefix = ` -${promocodes.discount}% (${discount} ₽)`;
+					} else {
+						output = `<div class="discountname">
+							Промокод <b>${promocodes.code.toUpperCase()}</b>
+							<div>${promocodes.name}</div>
+						</div>`;
+						$('.cart-order-discount-container').html(`<div class="cart-order-discount">${output}</div>`);
+					}
+				}
+				if (discount) {
+					if (!promocodeserror) {
+						output = `<div class="discountname">
+							Скидка по промокоду <b>${promocodes.code.toUpperCase()}</b>
+							<div>${`промокод ${prefix}`}</div>
+						</div>
+						<div class="discount-price">${discount} ₽</div>`;
+						$('.cart-order-discount-container').html(`<div class="cart-order-discount">${output}</div>`);
+					}
+				}
+			} else {
+				order.pricePromoDiscount = null;
+				if (order.discountId) {
+					output = `<div class="discountname">
+						Скидка
+						<div>${order.discountName}</div>
+					</div>
+					<div class="discount-price">${order.discount} ₽</div>`;
+					$('.cart-order-discount-container').html(`<div class="cart-order-discount">${output}</div>`);
+				}
+			}
+			priceTotalSet(order);
+		}
+		function priceTotalSet(order) {
+			order.priceFull = priceTotalGet(order);
+			var price = `${moneyFormater(order.priceFull)} ₽`;
+			$('.cart-sum .total-price div').text(price);
+			$('.mobile-price').text(price);
+		}
+		function priceTotalGet(order) {
+			return (order.pricePromoDiscount || order.priceDiscount || order.price) + (isDeliveryFree(order.price) || deliveryType === orderPickup.PICKUP ? 0 : deliveryGet()) - (order.useBalance ?? 0);
+		}
+		function priceGet(product) {
+			return product.priceDiscount ? product.priceDiscount : product.price;
+		}
+		function settingGet(key) {
+			return parseInt(settingsList.find(function(f) { return f.code === key; }).value);
+		}
+		function isDeliveryFree(price) {
+			var delivery = $.ls('delivery');
+			return (rankTypeInfo && rankTypeInfo.deliveryFree) || bonusIsDeliveryFree || (delivery.alwaysPaid ? false : price >= freeDeliveryGet());
+		}
+		function freeDeliveryGet() {
+			var delivery = $.ls('delivery');
+			return delivery ? delivery.priceFree : settingGet('delivery-amount-free');
+		}
+		function needToFreeDelivery(price) {
+			return freeDeliveryGet() - price;
+		}
+		function deliveryGet() {
+			var delivery = $.ls('delivery');
+			return delivery ? delivery.price : settingGet('delivery-cost');
+		}
+		function addressDeliveryGet() {
+			var delivery = $.ls('delivery');
+			return delivery ? delivery.name : settingGet('delivery-address');
+		}
+		function eventAdd(message, dataNew, objectId, type) {
+			$.post('/api/events/add', {data:{message,dataNew:JSON.stringify(dataNew),objectId,type}});
+		}
+		function addressSelectInner(lat, lng, adr, ishouse, isstore) {
+			var $root = $('.addresses-list-inner');
+			$root.addClass('none');
+			$root.empty();
+			$('[name=address]').val(adr);
+			if (!ishouse) {
+				$('[name=address]').val(adr);
+				isaddressnotfull = true;
+				return
+			}
+			isaddressnotfull = false;
+			address = {latitude:lat,longitude:lng,address:adr};
+			addressCheckInner(lat, lng);
+			if (isstore)
+				$.ls('address', address);
+			$('header .location span').text(address.address);
+			$.post('/api/deliveryareas/byAreaDefaultGet', {latitude:address.latitude, longitude:address.longitude}, function(res) {
+				if (res.code === 0 && res.data) {
+					paymentMethodsShow(res.data)
+					$.ls('delivery', res.data);
+					cartShow(cart);
+				}
+			});
+		}
+		function addressCheckInner(lat, lng) {
+			isaddressinner = false;
+			$.post('/api/deliveryareas/byAreaGet', {latitude:lat, longitude:lng}, function(res) {
+				if (res.code === 0 && res.data) { isaddressinner = true }
+			});
+		}
+		function paymentMethodsShow(delivery) {
+			var isOnlinePayment = settingCodeAreaGet('no-payment-online', delivery.id).value === '0';
+			var isCashPayment = settingCodeAreaGet('no-payment-cash', delivery.id).value === '0';
+			var isTerminalPayment = settingCodeAreaGet('no-payment-terminal', delivery.id).value === '0';
+			if (isOnlinePayment) $('.row-payment.row-payment-card').removeClass('none');
+			else $('.row-payment.row-payment-card').addClass('none');
+			if (isCashPayment) $('.row-payment.row-payment-cash').removeClass('none');
+			else $('.row-payment.row-payment-cash').addClass('none');
+			if (isTerminalPayment) $('.row-payment.row-payment-terminal').removeClass('none');
+			else $('.row-payment.row-payment-terminal').addClass('none');
+		}
+		function settingCodeAreaGet(code, areaId) {
+			return settingsList.find(function(f) {
+				return f.code === code && f.areaId === areaId;
+			});
+		}
+	</script>
+	<script>
+		var settingsList = <?= $settingsListJSON ?>;
+		var rankTypeInfo = <?= $rankTypeInfoJSON ? $rankTypeInfoJSON : 'null' ?>;
+		var areasList = <?= $areasListJSON ?>;
+	</script>
+
+</body>
+</html>

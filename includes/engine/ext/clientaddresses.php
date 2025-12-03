@@ -1,0 +1,13 @@
+<?php
+
+	class ClientaddressesController extends ClientaddressesBaseController {
+
+		public function byIdGet($id) {
+			$res = $this->controller->byIdGet($id);
+			Logs::add(null);
+			return $res;
+		}
+
+	}
+
+?>

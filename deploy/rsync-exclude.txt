@@ -1,0 +1,17 @@
+api_response.log
+assets/
+config/
+cron/
+docs/
+ext/
+geocoder_errors.log
+.git/
+.github/
+.htaccess
+
+logs/
+payment/
+plugins/
+README.md
+robots.txt
+static/

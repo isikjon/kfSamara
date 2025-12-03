@@ -1,0 +1,1 @@
+<script>function getOS(){var ua=navigator.userAgent||navigator.vendor||window.opera;if(/android/i.test(ua))return'Android';if(/iPad|iPhone|iPod/.test(ua)&&!window.MSStream)return'iOS';return'unknown'}var os=getOS(),url='<?= __SITE_URL ?>';if(os=='iOS')url='<?= __APP_IOS ?>';else if(os=='Android')url='<?= __APP_ANDROID ?>';location.href=url;</script>

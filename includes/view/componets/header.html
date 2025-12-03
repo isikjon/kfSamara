@@ -1,0 +1,272 @@
+<header>
+	<div class="container">
+		<div class="inner">
+			<a href="/"><img src="/images/kf.logo.svg" class="logo" alt="KF Samara"></a>
+			<div class="right-side-header is-desktop-flex">
+				<div class="right-header location" onclick="return locationSelect()"><span>Самара</span></div>
+				<div class="right-header user">
+					<?php if (cookies::get('user_id') === null) { ?>
+						<a href="/login">Войти</a>
+					<?php } else { ?>
+						<a href="/profile">Личный кабинет</a>
+					<?php } ?>	
+				</div>
+			</div>
+			<div class="is-mobile">
+				<img src="/images/icons/menu.svg" onclick="return menuShow()">
+				<div class="mobile-menu close">
+					<img src="/images/icons/close.svg" class="menu-close" onclick="return menuShow()">
+					<ul>
+						<li><a href="/">Главная</a></li>
+						<li><a href="/rolls">Роллы</a></li>
+						<li><a href="/burgers">Бургеры</a></li>
+						<li><a href="/shashlik">Шашлык</a></li>
+						<li><a href="/napitki">Напитки</a></li>
+						<?php if (cookies::get('user_id') === null) { ?>
+							<li><a href="/login">Войти</a></li>
+						<?php } else { ?>
+							<li><a href="/profile">Личный кабинет</a></li>
+						<?php } ?>
+					</ul>
+					<div class="location" onclick="return locationSelect()"><span>Самара</span></div>
+					<ul class="apps sn">
+						<li><a href="<?= settingGet('contacts-vk', $settingsAll) ?>" target="_blank"><img src="/images/icons/sn/vk.svg" alt="Мы в ВКонтакте"></a></li>
+						<li><a href="<?= settingGet('contacts-instagram', $settingsAll) ?>" target="_blank"><img src="/images/icons/sn/instagram.svg" alt="Мы в Инстаграм"></a></li>
+					</ul>
+					<ul class="apps">
+						<li><a href="<?= __APP_IOS ?>" target="_blank"><img src="/images/stores/appstore.svg" alt="Наше приложение в AppStore"></a></li>
+						<li><a href="<?= __APP_ANDROID ?>" target="_blank"><img src="/images/stores/googleplay.svg" alt="Наше приложение в Google Play"></a></li>
+					</ul>
+					<div class="additional-links">
+						<b>Информация</b>
+						<ul>
+							<li><a href="/o-nas">О нас</a></li>
+							<li><a href="/nashi-akcii">Наши акции</a></li>
+							<li><a href="/nashi-povora">Наши повара</a></li>
+							<li><a href="/zadat-vopros">Задать вопрос</a></li>
+							<li><a href="/sposoby-oplati">Способы оплаты</a></li>
+						</ul>
+						<b>KF Холдинг</b>
+						<ul>
+							<li><a href="/kf-holding">KF холдинг</a></li>
+							<li><a href="/arenda-pomeshcheniy">Аренда помещений</a></li>
+							<li><a href="/investicii">Инвестиции</a></li>
+							<li><a href="/rabota">Работа в KF холдинг</a></li>
+							<li><a href="/partnerskaya-programma">Партнерская программа</a></li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</header>
+
+<script> 
+	var latitude = 0, longitude = 0, address = {address:'Самара',latitude,longitude};
+	var defaultCity = 'Самара';
+	var isaddressinner = false;
+	$(function() {
+		var adr = $.ls('address');
+		if (adr) address = adr;
+		else {
+			if (navigator.geolocation) {
+				navigator.geolocation.getCurrentPosition((positions) => {
+					latitude = positions.coords.latitude;
+					longitude = positions.coords.longitude;
+					addressGet(latitude, longitude);
+				});
+			}
+		}
+		addressInit(address);
+	});
+	function addressGet(latitude, longitude) {
+		$.get(`https://geocode-maps.yandex.ru/1.x/?apikey=<?= __MAP_KEY_YANDEX ?>&lang=ru_RU&format=json&geocode=${longitude},${latitude}`, function(res) {
+			if (res.response.GeoObjectCollection.featureMember.length) {
+				var adr = res.response.GeoObjectCollection.featureMember[0].GeoObject.name;
+				address = {
+					latitude:latitude,
+					longitude:longitude,
+					address: adr
+				};
+				addressInit(address);
+			}
+		});
+	}
+	function addressInit(address) {
+		$.ls('address', address);
+		$('header .location span').text(address.address);
+		$('.box-modal-location [name=address]').val(address.address);
+		deliveryInfoGet(address.latitude, address.longitude);
+	}
+</script>
+
+<div class="none">
+	<div class="box-modal box-modal-location" id="location-panel">
+		<div class="title">
+			<h3>Укажите адрес доставки</h3>
+			<div class="box-modal-close arcticmodal-close">
+				<img src="/images/icons/close.svg">
+			</div>
+		</div>
+		<div class="stored-addresses"></div>
+		<div class="map-content">
+			<div id="map"></div>
+			<img src="/images/icons/marker.svg" class="marker">
+		</div>
+		<div class="controls">
+			<div class="addresses-list none"></div>
+			<input type="text" name="address" autocomplete="off">
+			<button type="button" class="btn btn-black" onclick="return locationUpdate()">Выбрать</button>
+		</div>
+	</div>
+</div>
+
+<script src="//api-maps.yandex.ru/2.1/?lang=ru_RU&amp;apikey=<?= __MAP_KEY_YANDEX ?>"></script>
+<script>
+	var map;
+	var ismapcheck = true;
+
+	$(function() {
+		ymaps.ready(mapCreate);
+
+		var addressFindDebounced = debounce(function(value) {
+			addressFind(value);
+		}, 500);
+
+		$('#location-panel [name=address]').on('keyup', function() {
+			addressFindDebounced(this.value);
+		});
+		$('#location-panel [name=address]').on('focus', function() {
+			if (this.value) return;
+			if (clientAddressesList.length === 0) return;
+			clientAddressesList.forEach(function(v) {
+				var output = '';
+				$.each(clientAddressesList, function(i, v) {
+					output += `<li onclick="addressSavedSelect(${v.id})">${v.address}<span>${v.comment||''}</span></li>`;
+				});
+				var $root = $('.addresses-list');
+				$root.empty();
+				$root.removeClass('none');
+				$root.html(`<ul>${output}</ul>`);
+			});
+		});
+		if (clientAddressesList && clientAddressesList.length) {
+			var output = clientAddressesList.map(function(v, i) {
+				return `<option value="${i}">${v.address}</option>`;
+			});
+			var $adr = $('.stored-addresses');
+			$adr.html(`<select><option value=""> </option>${output}</select>`);
+			$adr.find('select').on('change', function() {
+				var adr = clientAddressesList[this.value];
+				if (adr) {
+					$('#location-panel [name=address]').val(adr.address);
+					map.setCenter([adr.latitude, adr.longitude]);
+					deliveryInfoGet(adr.latitude, adr.longitude);
+				}
+			});
+		}
+	});
+	function mapCreate() {
+		map = new ymaps.Map('map', {
+			center: [address.latitude, address.longitude],
+			zoom: 17,
+			controls: ['zoomControl', 'geolocationControl']
+		});
+		$('.marker').removeClass('none');
+		map.events.add('boundschange', function(e) {
+			if (ismapcheck) {
+				var coords = e.get('newCenter');
+				addressGet(coords[0], coords[1]);
+				deliveryInfoGet(coords[0], coords[1]);
+			}
+			ismapcheck = true;
+		});
+	}
+	function debounce(fn, delay) {
+		var timeoutId;
+		return function() {
+			var context = this;
+			var args = arguments;
+			clearTimeout(timeoutId);
+			timeoutId = setTimeout(function() {
+				fn.apply(context, args);
+			}, delay);
+		};
+	}
+	function addressFind(text) {
+		var $root = $('.addresses-list');
+		$root.empty();
+		if (text.length < 2) {
+			$('#location-panel [name=address]').trigger('focus');
+			return false;
+		}
+		text = `${defaultCity}, ${text}`;
+		$.get(`https://geocode-maps.yandex.ru/1.x/?apikey=<?= __MAP_KEY_YANDEX ?>&lang=ru_RU&format=json&geocode=${text}`, function(data) {
+			try {
+				var addresses = [];
+				data.response.GeoObjectCollection.featureMember.forEach(function(v) {
+					addresses.push({pos:v.GeoObject.Point.pos,name:v.GeoObject.name,description:v.GeoObject.description});
+				});
+				var output = '';
+				$.each(addresses, function(i, v) {
+					var pos = v.pos.split(' ');
+					output += `<li onclick="addressSelect(${pos[1]}, ${pos[0]}, '${v.name}')">${v.name}<span>${v.description}</span></li>`;
+				});
+				if (output) {
+					$root.removeClass('none');
+					$root.html(`<ul>${output}</ul>`);
+				}
+			} catch (ex) {
+				console.log(`geo error ${ex}`);
+			}
+		});
+	}
+	function locationUpdate() {
+		if ($('#order')) {
+			$root = $('#order');
+			$root.find('[name=address]').val($('#location-panel [name=address]').val());
+			if (typeof addressCheckInner === 'function') addressCheckInner(address.latitude, address.longitude);
+		}
+		modalClose('location-panel');
+		return false;
+	}
+	function addressSavedSelect(id) {
+		address = clientAddressesList.find(function(f) {
+			return f.id === id;
+		});
+		ismapcheck = false;
+		addressSelectSave(address);
+	}
+	function addressSelect(lat, lng, adr) {
+		address = {latitude:lat,longitude:lng,address:adr};
+		addressCheckInner(lat, lng);
+		addressSelectSave(address);
+	}
+	function addressSelectSave(address) {
+		var $root = $('.addresses-list');
+		$root.addClass('none');
+		$root.empty();
+		addressInit(address);
+		map.setCenter([address.latitude, address.longitude]);
+		deliveryInfoGet(address.latitude, address.longitude);
+	}
+	function addressCheckInner(lat, lng) {
+		isaddressinner = false;
+		$.post('/api/deliveryareas/byAreaGet', {latitude:lat, longitude:lng}, function(res) {
+			if (res.code === 0 && res.data) { isaddressinner = true }
+		});
+	}
+	function locationSelect() {
+		return modalOpen('location-panel');
+	}
+	function deliveryInfoGet(latitude, longitude) {
+		$.post('/api/deliveryareas/byAreaDefaultGet', {latitude,longitude}, function(res) {
+			if (res.code === 0 && res.data)
+				$.ls('delivery', res.data);
+		});
+	}
+</script>
+
+<script>
+	var clientAddressesList = <?= $clientAddressesListJSON; ?>;
+</script>

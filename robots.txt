@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /config/
+Disallow: /cron/
+Disallow: /includes/
+Disallow: /logs/
+Disallow: /payment/
+Disallow: /plugins/

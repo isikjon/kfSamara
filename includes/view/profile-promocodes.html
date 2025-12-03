@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title>Мои промокоды — <?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+</head>
+
+<body>
+	<div class="main">
+
+		<?php require_once __COMPONENTS . 'header_simple.html'; ?>
+
+		<div class="container">
+
+			<section class="static-section profile-section">
+				<a href="/profile" class="breadcrumbs"><img src="/images/icons/back.svg"> назад</a>
+				<h1>Мои промокоды</h1>
+				<div class="content">
+					<div class="orders">
+						<?php foreach($promoCodesAll as $p) { ?>
+							<div class="order">
+								<div class="title">
+									<div>По коду <code><?= $p->code ?></code> можно получить скидку <?= $p->discount ?>%. Скидка действует <?= $p->dateTill ? 'до ' . helper::dateGet($p->dateTill) : 'бессрочно' ?>.</div>
+								</div>
+							</div>
+						<? } ?>
+					</div>
+				</div>
+
+			</section>
+
+			<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+		</div>
+	</div>
+
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+</body>
+</html>

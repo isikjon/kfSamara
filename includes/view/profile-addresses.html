@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title>Адреса — <?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+</head>
+
+<body>
+	<div class="main">
+
+		<?php require_once __COMPONENTS . 'header_simple.html'; ?>
+
+		<div class="container">
+
+			<section class="static-section profile-section order-section address-section">
+				<a href="/profile" class="breadcrumbs"><img src="/images/icons/back.svg"> назад</a>
+				<h1>Адреса</h1>
+				<div class="content">
+					<?php if (sizeof($clientAddressesAllFixed) > 0) { ?>
+						<div class="addresses">
+							<ul>
+							<?php for ($i = 0, $j = sizeof($clientAddressesAllFixed); $i < $j; $i++) { ?>
+								<li onclick="return addressEdit(<?= $clientAddressesAllFixed[$i]->id ?>)">
+									<?= $clientAddressesAllFixed[$i]->address ?>
+									<img src="/images/icons/edit.svg">
+								</li>
+							<?php } ?>
+							</ul>
+							<div class="controls controls-order">
+								<button type="button" class="btn btn-second" onclick="return addressAdd()">Добавить еще</button>
+							</div>
+						</div>
+					<?php } else { ?>
+						<p>У вас нет сохраненных адресов</p>
+					<?php } ?>
+					<form id="address" class="address-container none">
+						<div class="row row-wide">
+							<label>
+								<span>Адрес доставки</span>
+								<input type="text" name="address" autocomplete="off">
+								<div class="addresses-list none"></div>
+							</label>
+						</div>
+						<div class="row">
+							<label>
+								<span>Квартира/Офис</span>
+								<input type="text" name="room" maxlength="4" autocomplete="off">
+							</label>
+							<label>
+								<span>Подъезд</span>
+								<input type="text" name="entrance" maxlength="2" autocomplete="off">
+							</label>
+							<label>
+								<span>Этаж</span>
+								<input type="text" name="floor" maxlength="2" autocomplete="off">
+							</label>
+							<label>
+								<span>Домофон</span>
+								<input type="text" name="intercom" maxlength="4" autocomplete="off">
+							</label>
+						</div>
+						<div class="row row-wide">
+							<label>
+								<span>Комментарий к заказу</span>
+								<input type="text" name="comment" autocomplete="off">
+							</label>
+						</div>
+						<div class="controls controls-order">
+							<button class="btn" onclick="return addressUpdate(<?= $clientInfo->id ?>)">Сохранить</button>
+							<button type="button" class="btn btn-second btn-second-margin btn-second-margin-mobile" onclick="return addressClose()">Отмена</button>
+						</div>
+					</form>
+				</div>
+
+			</section>
+
+			<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+		</div>
+	</div>
+
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+	<script>
+		var selectedAddress = null, clientId = <?= $clientId ?>;
+
+		var addressFindDebounced = debounce(function(value) {
+			addressFind(value);
+		}, 500);
+
+		$(function() {
+			$('.address-container [name=address]').on('keyup', function() {
+				errorClear();
+				addressFindDebounced(this.value);
+			});
+		});
+		function errorClear() {
+			$('[iserror=true]').removeAttr('iserror');
+			$('[issuccess=true]').removeAttr('iserror');
+		}
+		function addressEdit(id) {
+			errorClear();
+			var $root = $('.address-container');
+			$root.removeClass('none');
+			selectedAddress = clientAddressesList.find(function(f) {
+				return f.id === id;
+			});
+			addressSet($root, selectedAddress);
+			return false;
+		}
+		function addressAdd() {
+			addressClose();
+			$('.address-container').removeClass('none');
+		}
+		function addressClose() {
+			errorClear();
+			selectedAddress = null;
+			var $root = $('.address-container');
+			$root.addClass('none');
+			addressSet($root, {});
+			$root = $('.addresses-list');
+			$root.addClass('none');
+			$root.empty();
+			return false;
+		}
+		function addressSet($root, address) {
+			$root.find('[name=address]').val(address.address);
+			$root.find('[name=room]').val(address.room);
+			$root.find('[name=entrance]').val(address.entrance);
+			$root.find('[name=floor]').val(address.floor);
+			$root.find('[name=intercom]').val(address.intercom);
+			$root.find('[name=comment]').val(address.comment);
+		}
+		function debounce(fn, delay) {
+			var timeoutId;
+			return function() {
+				var context = this;
+				var args = arguments;
+				clearTimeout(timeoutId);
+				timeoutId = setTimeout(function() {
+					fn.apply(context, args);
+				}, delay);
+			};
+		}
+		function addressFind(text) {
+			var $root = $('.addresses-list');
+			$root.empty();
+			if (text.length < 2) {
+				$root.addClass('none');
+				return false;
+			}
+			$.get(`https://geocode-maps.yandex.ru/1.x/?apikey=<?= __MAP_KEY_YANDEX ?>&lang=ru_RU&format=json&geocode=${text}`, function(data) {
+				try {
+					var addresses = [];
+					data.response.GeoObjectCollection.featureMember.forEach(function(v) {
+						addresses.push({pos:v.GeoObject.Point.pos,name:v.GeoObject.name,description:v.GeoObject.description});
+					});
+					var output = '';
+					$.each(addresses, function(i, v) {
+						var pos = v.pos.split(' ');
+						output += `<li onclick="addressSelect(${pos[1]}, ${pos[0]}, '${v.name}')">${v.name}<span>${v.description}</span></li>`;
+					});
+					if (output) {
+						$root.removeClass('none');
+						$root.html(`<ul>${output}</ul>`);
+					}
+				} catch (ex) {
+					console.log(`geo error ${ex}`);
+				}
+			});
+		}
+		function addressSelect(latitude, longitude, address) {
+			selectedAddress = {latitude, longitude, address};
+			var $root = $('.addresses-list');
+			$root.addClass('none');
+			$root.empty();
+		}
+		function addressUpdate(id) {
+			var $root = $('.address-container');
+			errorClear();
+			var address = $root.find('[name=address]').val() || null;
+			if (address === null) {
+				$root.find('[name=address]').removeAttr('issuccess').attr('iserror', true);
+				return false;
+			}
+			var data = {
+				clientId,
+				address:selectedAddress.address,
+				latitude:selectedAddress.latitude,
+				longitude:selectedAddress.longitude,
+				comment:$root.find('[name=comment]').val(),
+				entrance:$root.find('[name=entrance]').val(),
+				floor:$root.find('[name=floor]').val(),
+				intercom:$root.find('[name=intercom]').val(),
+				room:$root.find('[name=room]').val(),
+				status:commonStatus.IN_ACTIVE
+			};
+			if (selectedAddress.id) $.post('/api/clientaddresses/update', {data,conditions:[{k:'id',v:selectedAddress.id}]});
+			else $.post('/api/clientaddresses/add', {data});
+			location.reload();
+			return false;
+		}
+	</script>
+
+</body>
+</html>

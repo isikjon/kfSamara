@@ -1,0 +1,96 @@
+<footer>
+	<div class="container">
+		<ul class="menu">
+			<li class="logo-cell">
+				<img src="/images/kf.logo.black.svg" alt="KF Samara">
+			</li>
+			<li>
+				<b>Каталог</b>
+				<ul>
+					<li><a href="/rolls">Роллы</a></li>
+					<li><a href="/burgers">Бургеры</a></li>
+					<li><a href="/shashlik">Шашлык</a></li>
+					<li><a href="/napitki">Напитки</a></li>
+				</ul>
+			</li>
+			<li>
+				<b>Информация</b>
+				<ul>
+					<li><a href="/o-nas">О нас</a></li>
+					<li><a href="/sertifikati">Сертификаты</a></li>
+					<li><a href="/nashi-akcii">Наши акции</a></li>
+					<li><a href="/nashi-povora">Наши повара</a></li>
+					<li><a href="/zadat-vopros">Задать вопрос</a></li>
+					<li><a href="/sposoby-oplati">Способы оплаты</a></li>
+				</ul>
+			</li>
+			<li>
+				<b>KF Холдинг</b>
+				<ul>
+					<li><a href="/kf-holding">KF холдинг</a></li>
+					<li><a href="/arenda-pomeshcheniy">Аренда помещений</a></li>
+					<li><a href="/investicii">Инвестиции</a></li>
+					<li><a href="/rabota">Работа в KF холдинг</a></li>
+					<li><a href="/partnerskaya-programma">Партнерская программа</a></li>
+				</ul>
+			</li>
+			<li>
+				<b>Мобильное приложение</b>
+				<ul class="mobile-cell">
+					<li>
+						<a href="<?= __APP_IOS ?>" target="_blank"><img src="/images/stores/appstore.svg" alt="Наше приложение в AppStore"></a>
+						<a href="<?= __APP_ANDROID ?>" target="_blank"><img src="/images/stores/googleplay.svg" alt="Наше приложение в Google Play"></a>
+					</li>
+				</ul>
+				<div>
+					<b>Мы в соцсетях</b>
+					<div class="sn">
+						<a href="<?= settingGet('contacts-vk', $settingsAll) ?>" target="_blank"><img src="/images/icons/sn/vk.svg" alt="Мы в ВКонтакте"></a>
+						<!--
+						<a href="<?= settingGet('contacts-instagram', $settingsAll) ?>" target="_blank"><img src="/images/icons/sn/instagram.svg" alt="Мы в Инстаграм"></a>
+						-->
+					</div>
+				</div>
+			</li>
+		</ul>
+		<ul class="menu-contacts">
+			<li>
+				<img src="/images/icons/clock.svg" alt="">
+				<div>
+					<span>Ежедневно</span>
+					<span>с 10:00 до 23:00</span>
+				</div>
+			</li>
+			<li>
+				<img src="/images/icons/phone.svg" alt="">
+				<div>
+					<span>+7 (846) 20-20-225</span>
+					<span>+7 (846) 20-20-224</span>
+				</div>
+			</li>
+			<li>
+				<img src="/images/icons/email.svg" alt="">
+				<div>
+					<span>zakaz@kfsamara.ru</span>
+				</div>
+			</li>
+			<li>
+				<img src="/images/icons/geo.svg" alt="">
+				<div>
+					<span>ул. Александра Невского, 93</span>
+					<span>ул. Московское шоссе, 95А</span>
+				</div>
+			</li>
+		</ul>
+		<div class="copyright">
+			<div>© Работаем с 2017 года.<span>Все права защищены</span></div>
+			<div><a href="/politika-konfidencialnosti">Политка конфиденциальности</a></div>
+		</div>
+	</div>
+</footer>
+
+<script>
+	$(function() {
+		if (isiPad()) $('footer').remove();
+	});
+</script>

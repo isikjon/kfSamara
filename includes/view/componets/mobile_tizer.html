@@ -1,0 +1,37 @@
+<div class="mobile-tizer-container">
+	<img src="/images/kf.logo.icon.svg" alt="KF Samara" />
+	<p>
+		<b>Возьми с собой KF</b>
+		скачай наше удобное приложение для iPhone и Android бесплатно
+	</p>
+	<div class="controls">
+		<button type="button" class="btn" onclick="return getApp()">Скачать приложение</button>
+		<a href="javascript://" onclick="return firstTimeClose()">продолжить на сайте</a>
+	</div>
+</div>
+<script>
+	$(function() {
+		if (!isiPad()) {
+			if ($.cookie('first-time-mobile') === null && isMobile()) {
+				$('body').addClass('no-overflow');
+				$('.mobile-tizer-container').addClass('block');
+			}
+		}
+	});
+	function getApp() {
+		tizerClose(false);
+		location.href = '/mobile';
+		return false;
+	}
+	function firstTimeClose() {
+		return tizerClose(true);
+	}
+	function tizerClose(isclose) {
+		if (isclose) {
+			$('.mobile-tizer-container').removeClass('block');
+			$('body').removeClass('no-overflow');
+		}
+		$.cookie('first-time-mobile', 'yes', { expires:7 });
+		return false;
+	}
+</script>

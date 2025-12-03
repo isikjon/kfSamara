@@ -1,0 +1,8 @@
+{
+    "require": {
+        "mjaschen/phpgeo": "^3.2",
+        "phpoffice/phpword": "^1.1",
+        "firebase/php-jwt": "^5.2",
+        "laminas/laminas-config": "^3.5.0"
+    }
+}

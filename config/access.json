@@ -1,0 +1,649 @@
+{
+	"accountingdetails": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"accountings": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byUserIdsGet": 0,
+		"finishGet": 0,
+		"inWorkGet": 0,
+		"inWorkOldGet": 0,
+		"finishOldGet": 0,
+		"logistClose": 0
+	},
+	"ads": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"areas": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 0,
+		"byAreaGet": 0
+	},
+	"areastatistics": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"cashermoneyreports": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"categories": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"clientaddresses": {
+		"get": 0,
+		"add": 0,
+		"update": 0,
+		"delete": 0,
+		"byIdGet": 1
+	},
+	"clientbalances": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 1
+	},
+	"clientbalancetiers": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 1
+	},
+	"clientblacklists": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byPhoneGet": 1
+	},
+	"clientcards": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byClientIdGet": 1,
+		"infoGet": 0,
+		"pay": 0
+	},
+	"clientpromocodes": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"check": 0,
+		"byIdGet": 1,
+		"getByClientId": 1,
+		"activeGet": 1,
+		"checkPersonal": 0
+	},
+	"clientranks": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 1,
+		"check": 1,
+		"checkExt": 0
+	},
+	"clientranktypes": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 1
+	},
+	"clients": {
+		"get": 0,
+		"add": 0,
+		"update": 0,
+		"delete": 1,
+		"byIdsGet": 1,
+		"byIdGet": 1,
+		"byIdGetLite": 1,
+		"byPhoneGet": 1,
+		"byPhoneGetLite": 1,
+		"login": 0,
+		"smsCheck": 0,
+		"find": 1,
+		"newGet": 1,
+		"newTodayGet": 1
+	},
+	"clientscriptitems": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGetAll": 1
+	},
+	"clientscriptproducts": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 1
+	},
+	"clientscriptproductsitems": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGetAll": 1
+	},
+	"clientscripts": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"competitionclients": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"competitions": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"contents": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"courierorders": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"accept": 0,
+		"oldFinish": 0,
+		"finish": 0,
+		"byCourierGet": 1,
+		"byCourierGetAll": 0,
+		"historyGet": 0,
+		"todayGet": 0
+	},
+	"courierrides": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"cookorders": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"monthStatisticGet": 1
+	},
+	"courierroutes": {
+		"get": 0,
+		"add": 0,
+		"update": 1,
+		"delete": 1
+	},
+	"courierstatuses": {
+		"get": 0,
+		"add": 0,
+		"update": 1,
+		"delete": 1,
+		"byUserIdsLastGet": 0
+	},
+	"dayshiftcashes": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"dayshiftcashreports": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"dayshiftreports": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"dayshifts": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"activeGet": 1
+	},
+	"deliveryareas": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byAreaGet": 0,
+		"byAreaDefaultGet": 0
+	},
+	"discounts": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"dispatchercalls": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"newcall": 1
+	},
+	"domruevents": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"events": {
+		"get": 1,
+		"add": 0,
+		"update": 1,
+		"delete": 1
+	},
+	"feedbacks": {
+		"get": 0,
+		"add": 0,
+		"update": 1,
+		"delete": 1
+	},
+	"files": {
+		"add": 1,
+		"delete": 1
+	},
+	"fortunewheelprizes": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"fortunewheelprices": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 1
+	},
+	"fortunewheelclients": {
+		"get": 0,
+		"add": 1,
+		"update": 0,
+		"delete": 1,
+		"byIdGet": 1,
+		"prizeGet": 0,
+		"priceGet": 0,
+		"prizeSet": 0,
+		"bonusesGet": 0,
+		"bonusesAllGet": 0
+	},
+	"images": {
+		"add": 1,
+		"delete": 1
+	},
+	"license": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"lotteries": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 1,
+		"check": 0,
+		"lastWinnerGet": 0
+	},
+	"lotteryclients": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 1,
+		"byClientIdGet": 0,
+		"byLotteryIdGet": 0
+	},
+	"mail": {
+		"add": 1
+	},
+	"moneytransfers": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"orderitems": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byOrderIdGet": 1
+	},
+	"ordermoneyreports": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"inWorkGet": 1,
+		"inWorkCourierGet": 1,
+		"byOrderId": 1
+	},
+	"orderprints": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"orders": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 0,
+		"lastMonth": 1,
+		"ordersInMonth": 0,
+		"find": 0,
+		"priceCheck": 0,
+		"create": 0,
+		"updateItems": 1,
+		"addFull": 1,
+		"holidays": 0,
+		"offers": 0,
+		"reportOnline": 0,
+		"deferredGet": 0,
+		"statisticGet": 1,
+		"popularProductsGet": 1,
+		"popularProductsAllGet": 1,
+		"popularProductsOldGet": 1,
+		"leadersGet": 0,
+		"feedbackUpdate": 0,
+		"ratingUpdate": 0,
+		"statusUpdate": 0
+	},
+	"orderstatuses": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"pages": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"pagestatics": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"printerjobs": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"productrelationitems": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"productrelations": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"products": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 1,
+		"byIdsGet": 1,
+		"actualCheck": 0
+	},
+	"promocodeclients": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"promocodes": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 1,
+		"activeGet": 1,
+		"check": 0
+	},
+	"pushes": {
+		"add": 0
+	},
+
+	"refcalls": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+
+	"refnotifications": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"refuserclients": {
+		"get": 0,
+		"add": 0,
+		"update": 0,
+		"delete": 1,
+		"byIdGet": 0,
+		"byRefIdGet": 0
+	},
+	"refuserorders": {
+		"get": 0,
+		"add": 0,
+		"update": 0,
+		"delete": 1
+	},
+	 "refuserrequests": {
+		"get": 0,
+		"add": 0,
+		"update": 0,
+		"delete": 1
+	},
+	"refusers": {
+		"get": 1,
+		"add": 1,
+		"update": 0,
+		"delete": 1,
+		"login": 0,
+		"register": 0,
+		"byIdGet": 0,
+		"addOrder": 1
+	},
+	"roles": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"saybot": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"sections": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"settings": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byCodeGet": 0,
+		"byCodeAllGet": 0,
+		"valueUpdate": 0
+	},
+	"sms": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"text": 1
+	},
+	"storebalances": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"updateSingle": 1,
+		"sell": 1
+	},
+	"storecarditems": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"storecards": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"storeincomeitems": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"storeincomes": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"storeingredients": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"storeprovisors": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"storerequestitems": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"storerequests": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"storesections": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"storestores": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"stories": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"tg": {
+		"send": 1,
+		"customSend": 1
+	},
+	"tokens": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"transactions": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 1,
+		"byOrderIdGet": 1,
+		"byExtIdGet": 1,
+		"byTargetIdGet": 1
+	},
+	"userroles": {
+		"get": 1,
+		"add": 1,
+		"update": 1,
+		"delete": 1
+	},
+	"users": {
+		"get": 0,
+		"add": 1,
+		"update": 1,
+		"delete": 1,
+		"byIdGet": 1,
+		"byPhoneGet": 1,
+		"login": 0,
+		"loginSms": 0,
+		"smsCheck": 0,
+		"areaClear": 1,
+		"areaSet": 0,
+		"onlineSet": 0
+	}
+}

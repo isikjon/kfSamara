@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 23 23">
+    <defs>
+        <style>
+            .cls-1,.cls-4{fill:none}.cls-1,.cls-2{stroke:#17181f}.cls-2{fill:#17181f}.cls-3{stroke:none}
+        </style>
+    </defs>
+    <g id="Group_67" transform="translate(-446 -321)">
+        <g id="Ellipse_3" class="cls-1" transform="translate(449 321)">
+            <circle cx="6" cy="6" r="6" class="cls-3"/>
+            <circle cx="6" cy="6" r="5.5" class="cls-4"/>
+        </g>
+        <g id="Ellipse_4" class="cls-1" transform="translate(457 329)">
+            <circle cx="6" cy="6" r="6" class="cls-3"/>
+            <circle cx="6" cy="6" r="5.5" class="cls-4"/>
+        </g>
+        <g id="Ellipse_5" class="cls-1" transform="translate(446 332)">
+            <circle cx="6" cy="6" r="6" class="cls-3"/>
+            <circle cx="6" cy="6" r="5.5" class="cls-4"/>
+        </g>
+        <g id="Ellipse_6" class="cls-2" transform="translate(452 324)">
+            <circle cx="3" cy="3" r="3" class="cls-3"/>
+            <circle cx="3" cy="3" r="2.5" class="cls-4"/>
+        </g>
+        <g id="Ellipse_7" class="cls-2" transform="translate(460 332)">
+            <circle cx="3" cy="3" r="3" class="cls-3"/>
+            <circle cx="3" cy="3" r="2.5" class="cls-4"/>
+        </g>
+        <g id="Ellipse_8" class="cls-2" transform="translate(449 335)">
+            <circle cx="3" cy="3" r="3" class="cls-3"/>
+            <circle cx="3" cy="3" r="2.5" class="cls-4"/>
+        </g>
+    </g>
+</svg>

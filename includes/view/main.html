@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<title><?= $pageInfo->title ?> | <?= $pageInfo->description ?></title>
+	<meta name="description" content="<?= $pageInfo->description ?>">
+	<meta name="keywords" content="<?= $pageInfo->keywords ?>">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap">
+	<link rel="stylesheet" href="/css/kf-modal.css">
+	<!--Redirect on new site-->
+	<!--<script>
+        //location.replace("https://kfdostavka.ru/");
+    </script>-->
+    <!---->
+	<?php require_once __COMPONENTS . '_styles_scripts.html'; ?>
+</head>
+
+<?php
+	$clientId = (int)cookies::get('user_id');
+	if ($clientId === 0) echo '<script>$.ls(\'user\', null)</script>';
+?>
+
+
+<body>
+	<div class="main">
+
+		<?php require_once __COMPONENTS . 'header.html'; ?>
+
+		<?php if (sizeof($storiesList) > 0) { ?>
+			<section class="stories-section is-mobile">
+				<div class="container">
+					<ul>
+					<?php foreach ($storiesList as $s) { ?>
+						<li><a href="" data-id="<?= $s->id ?>"><img src="/assets/stories/<?= $s->imageAvatar ?>"></a></li>
+					<?php } ?>
+					</ul>
+				</div>
+			</section>
+		<?php } ?>
+
+		<section class="info-banners is-mobile">
+			<div class="container">
+				<ul>
+					<li><a href="https://kfrabota.ru" target="_blank" class="vacancy"><img src="/assets/content/vacancy.png" alt="" /></a></li>
+					<li><a href="/delivery-free"><img src="/assets/content/delivery-free.png" alt="" /></a></li>
+				</ul>
+			</div>
+		</section>
+
+		<section class="info-banners">
+			<div class="container">
+				<ul>
+					<?php if ($lastLotery) { ?>
+						<li><a href="/lottery-winner"><img src="/assets/actions/lottery-winner.png" alt="" /></a></li>
+					<? } ?>
+					<!--
+					<li><a href="/fortune"><img src="/assets/actions/wheeloffortune.png" alt="" /></a></li>
+					-->
+					<li><a href="https://kfbiz.online" target="_blank"><img src="/assets/actions/referals.png" alt="" /></a></li>
+					<li><a href="/lottery"><img src="/assets/actions/lottery.png" alt="" /></a></li>
+					<li><a href="/sorevnovania"><img src="/assets/actions/competitions.png" alt="" /></a></li>
+					<li><a href="/status"><img src="/assets/actions/status.png" alt="" /></a></li>
+				</ul>
+			</div>
+		</section>
+
+		<section class="info-banners info-banners-complects">
+			<div class="container">
+				<ul>
+					<?php
+						foreach ($orderHollidaysList as $hollyday) {
+							echo '<li><a href="/complects/' . $hollyday->id . '"><img src="/assets/scripts/' . $hollyday->image . '" alt="" /></a></li>';
+						}
+					?>
+				</ul>
+			</div>
+		</section>
+
+		<div class="container">
+			<section class="catalog-section">
+				<section class="products-section">
+					<nav>
+						<ul>
+							<li class="active"><span><img src="/images/icons/sections/all.svg" alt="Все меню"></span><a href="/" data-id="0">Все</a></li>
+							<?php foreach ($sectionsAll as $s) { ?>
+								<li><span><img src="/images/icons/sections/<?= $s->link ?>.svg" alt="<?= $s->name ?>"></span><a href="/<?= $s->link ?>" data-id="<?= $s->id ?>"><?= $s->name ?></a></li>
+							<?php } ?>
+						</ul>
+					</nav>
+					<div class="section-title-0"></div>
+					<?php
+						foreach ($productsList as $pl) {
+							foreach ($pl as $p) {
+								echo sprintf('<h3 class="section-title-%s">%s<span>%s</span></h3>', $p[0]->sectionId, empty($p[0]->categoryName) ? $p[0]->sectionName : $p[0]->categoryName, sizeof($p));
+								$cat = categoryGet($p[0]->categoryId, $categoriesAll);
+								echo $cat && $cat->description ? sprintf('<div class="description">%s</div>', $cat->description) : null;
+							?>
+								<div class="products">
+								<?php foreach ($p as $item) { ?>
+									<div class="card">
+										<div class="item">
+											<div class="info">
+												<div class="title"><?= $item->name ?><?= isset($item->measure) ? sprintf('<span>%s %s</span>', $item->measure, MeasureTypeEnum::get($item->measureType)) : '' ?></span></div>
+												<div class="price">
+													<?php if (empty($item->priceDiscount)) { ?>
+														<?= $item->price ?> ₽
+													<?php } else { ?>
+														<?= $item->priceDiscount ?> ₽<br>
+														<s><?= $item->price ?> ₽</s>
+													<?php } ?>
+												</div>
+												<?= isset($item->description) ? '<p>' . $item->description . '</p>' : '' ?>
+											</div>
+											<div class="thumb">
+												<?php if (isset($item->image)) { ?>
+													<?php if (isset($item->image2)) { 
+														$imageIndex = $item->imageMain || 1;
+														$img1 = '<img src="/assets/products/' . $item->image . '" onerror="this.src=\'/images/placeholder.png\'">';
+														$img2 = '<img src="/assets/products/' . $item->image2 . '" onerror="this.src=\'/images/placeholder.png\'">';
+													?>
+														<div class="swiper-container">
+															<?= $imageIndex === 1 ? $img1 : $img2 ?>
+															<?= $imageIndex === 2 ? $img2 : $img1 ?>
+														</div>
+													<?php } else { ?>
+														<img src="/assets/products/<?= $item->image ?>" onerror="this.src='/images/placeholder.png'">
+													<?php } ?>		
+												<?php } else { ?>
+													<img src="/images/placeholder.png">
+												<?php } ?>
+												<?= $item->isNew ? '<div class="isnew">новинка</div>' : '' ?>
+											</div>
+											<?php if (isset($item->image) && isset($item->image2)) { ?>
+												<div class="is-mobile-flex thumb-pages">
+													<div class="point point-active"></div>
+													<div class="point"></div>
+												</div>
+											<?php } ?>
+											<input type="hidden" name="productId" value="<?= $item->id ?>">
+										</div>
+									</div>
+								<?php } ?>
+								</div>
+							<?php
+							}
+						}
+					?>
+				</section>
+				<section class="cart-section">
+					<div class="cart">
+						<div class="cart-content">
+							<h3>
+								Мой заказ
+								<img src="/images/icons/delete.svg" class="delete none">
+								<img src="/images/icons/close.svg" class="is-mobile" onclick="return showCart()">
+							</h3>
+							<div class="cart-empty none">
+								<img src="/images/cart.svg" alt="">
+								Корзина пока пуста
+								<p>Выберите блюда и добавьте их к заказу</p>
+							</div>
+							<div class="cart-items none"></div>
+							<div class="cart-order-cutlery-container"></div>
+							<div class="cart-order-discount-container"></div>
+							<div class="cart-sum">
+								<div class="delivery-time">Время доставки<div></div></div>
+								<div class="total-price">Итого<div></div></div>
+							</div>
+							<div class="cart-order-delivery-container"></div>
+						</div>
+						<div class="cart-button none">
+							<button class="btn btn-placeorder">Оформить заказ</button>
+						</div>
+					</div>
+				</section>
+			</section>
+
+			<?php if (sizeof($contentsAll) > 0) { ?>
+				<section class="additional-content-section">
+					<div class="container">
+						<?php foreach ($contentsAll as $c) echo $c->content; ?>
+					</div>
+				</section>
+			<?php } ?>
+
+			<?php require_once __COMPONENTS . 'cookie.html'; ?>
+
+		</div>
+	</div>
+
+	<?php require_once __COMPONENTS . 'footer.html'; ?>
+
+	<div class="is-mobile">
+		<div class="cart-block none">
+			<div class="cart-block-items" onclick="return showCart()">
+				<span>Корзина</span>
+				<span class="total"></span>
+			</div>
+		</div>
+	</div>
+
+	<div class="none">
+		<div class="box-modal box-modal-cart" id="cart-add-panel">
+			<div class="title">
+				<h3>Добавить в корзину</h3>
+				<div class="box-modal-close arcticmodal-close">
+					<img src="/images/icons/close.svg">
+				</div>
+			</div>
+			<div class="product-thumb is-mobile"></div>
+			<div class="content">
+				<p class="name"></p>
+				<p class="description"></p>
+				<span class="measure"></span>
+			</div>
+			<div class="controls">
+				<button class="btn btn-black cart-add-button">Добавить</button>
+				<div class="counter">
+					<div class="plus-minus plus-minus-minus plus-minus-disable">
+						<img src="/images/icons/minus.svg">
+					</div>
+					<div class="count" data-count="1">1</div>
+					<div class="plus-minus plus-minus-plus">
+						<img src="/images/icons/plus.svg">
+					</div>
+				</div>
+				<div class="amount">
+					<span>Сумма</span>
+					<div class="total"><span class="price"></span>₽</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="none">
+		<div class="box-modal box-modal-cart" id="cart-clear-panel">
+			<div class="title">
+				<h3>Удалить все из корзины?</h3>
+				<div class="box-modal-close arcticmodal-close">
+					<img src="/images/icons/close.svg">
+				</div>
+			</div>
+			<div class="controls controls-delete">
+				<button class="btn btn-black cart-yes-button">Да</button>
+				<button class="btn btn-second btn-second-margin cart-no-button">Нет</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		var selectedCartItem = {};
+		var currentCount = 1;
+		var cart = $.ls('cart') || [];
+		var sum = {};
+		var storiesId = null;
+
+		$.ls('order', null);
+		$.ls('cartfull', null);
+
+		$(function() {
+			$('.stories-section li a').on('click', storiesShow);
+			var $cartpopup = $('#cart-add-panel');
+			$('.card').on('click', function() {
+				var id = $(this).find('[name=productId]').val();
+				selectedCartItem = dataByIdGet(productsList, id);
+				currentCount = 1;
+				$cartpopup = $('#cart-add-panel');
+				var imageIndex = selectedCartItem.imageMain || 1;
+				var img1 = `<img src="/assets/products/${selectedCartItem.image}" onerror="this.remove()" alt="">`;
+				var imgs = img1;
+				if (selectedCartItem.image2) {
+					var img2 = `<img src="/assets/products/${selectedCartItem.image2}" onerror="this.remove()" alt="">`;
+					imgs = `<div class="swiper-container">
+						${imageIndex === 1 ? img1 : img2}
+						${imageIndex === 2 ? img1 : img2}
+					</div>
+					<div class="is-mobile-flex thumb-pages"><div class="point point-active"></div><div class="point"></div></div>`;
+				}
+				$cartpopup.find('.product-thumb').empty().html(imgs);
+				$cartpopup.find('.content .name').text(selectedCartItem.name);
+				$cartpopup.find('.content .description').empty().text(selectedCartItem.description);
+				if (selectedCartItem.measure) $cartpopup.find('.content .measure').text(`${selectedCartItem.measure} ${measureTypeName[selectedCartItem.measureType]}`);
+				else $cartpopup.find('.content .measure').empty();
+				$cartpopup.find('.amount .price').text(priceGet(selectedCartItem));
+				$cartpopup.find('.controls .counter .count').text(currentCount).attr('data-count', currentCount);
+				totalSet(currentCount);
+				modalOpen('cart-add-panel');
+				swipeInit();
+			});
+			$cartpopup.find('.plus-minus-minus').on('click', function() {
+				$cartpopup.find('.plus-minus-plus').removeClass('plus-minus-disable');
+				currentCount--;
+				if (currentCount <= 1) {
+					$cartpopup.find('.plus-minus-minus').addClass('plus-minus-disable');
+					currentCount = 1;
+				} else $cartpopup.find('.plus-minus-minus').removeClass('plus-minus-disable');
+				$root = $('#cart-add-panel');
+				$root.find('.controls .counter .count').text(currentCount).attr('data-count', currentCount);
+				totalSet(currentCount);
+			});
+			$cartpopup.find('.plus-minus-plus').on('click', function() {
+				$cartpopup.find('.plus-minus-minus').removeClass('plus-minus-disable');
+				currentCount++;
+				if (currentCount >= 99) {
+					$cartpopup.find('.plus-minus-plus').addClass('plus-minus-disable');
+					currentCount = 99;
+				} else $cartpopup.find('.plus-minus-plus').removeClass('plus-minus-disable');
+				$root = $('#cart-add-panel');
+				$root.find('.controls .counter .count').text(currentCount).attr('data-count', currentCount);
+				totalSet(currentCount);
+			});
+			$('.cart-add-button').on('click', function() {
+				for (var i = 0; i < currentCount; i++)
+					cart.push(selectedCartItem);
+				modalClose('cart-add-panel');
+				$.ls('cart', cart);
+				cartShow(cart);
+			});
+			$('.cart-content h3 img.delete').on('click', function() {
+				modalOpen('cart-clear-panel');
+			});
+			$('#cart-clear-panel .cart-yes-button').on('click', function() {
+				cart = [];
+				sum = {};
+				$.ls('cart', cart);
+				cartShow(cart);
+				priceSet();
+				$('.cart-content h3 img.delete').addClass('none');
+				modalClose('cart-clear-panel');
+				showCart();
+			});
+			$('#cart-clear-panel .cart-no-button').on('click', function() {
+				modalClose('cart-clear-panel');
+			});
+			$('.cart-button .btn-placeorder').on('click', function() {
+				var data = {
+					cutlery:parseInt($('[name=cutlery]').val()),
+					price:sum.price,
+					products:cartFullCreate(cart).map(function(v,i) { return `${i+1}. ${v.name}: ${v.priceDiscount||v.price} ₽ (${v.quantity||1} шт.)`; }).join('\r\n'),
+					deliveryIsFree:isDeliveryFree(sum.price) ? 1 : 0,
+					deliveryCost:deliveryGet()
+				}
+				if (sum.discountId) {
+					data = {
+						...data,
+						discountId:sum.discountId,
+						priceDiscount:sum.priceDiscount,
+						discount:sum.discount,
+						discountPercent:sum.discountPercent,
+						discountName:sum.discountName
+					}
+				}
+				$.ls('order', data);
+				$.ls('cartfull', cartFullCreate(cart));
+				location.href = '/order';
+			});
+			$('.products-section nav li').on('click', function(e) {
+				e.preventDefault();
+				var $parent = $(this).parent();
+				$parent.find('li').removeClass('active');
+				$(this).addClass('active');
+				var id = $(this).find('a').attr('data-id') || '0';
+				var delta = isMobile() ? (id === '0' ? 65 : 165) : (id === '0' ? 100 : 200);
+				$('html, body').animate({scrollTop: $(`.section-title-${id}`).offset().top - delta}, 800);
+				return false;
+			});
+			var min = settingGet('delivery-time-min'), max = settingGet('delivery-time-max');
+			$('.cart-sum .delivery-time div').text(`${min/60} – ${max/60} мин`);
+			cartShow(cart);
+			if (isMobile()) $('.cart-button').addClass('none');
+		});
+		function storiesShow() {
+			storiesId = 0;
+			var id = $(this).data('id');
+			var $bg = $('.stories-overflow');
+			$bg.removeClass('none');
+			$bg.bind('touchmove', function(e) { e.preventDefault(); });
+			$('body').addClass('stories-stop-scrolling');
+			var idx = 0;
+			for (var i = 0, j = storiesList.length; i < j; i++) {
+				if (storiesList[i].id === id) {
+					idx = i;
+					break;
+				}
+			}
+			var p = storiesList.map(function(v,i) {
+				return i < idx ? '<div class="progress active passed"></div>' : '<div style="animation-duration:3.8s" class="progress"></div>';
+			});
+			$bg.find('.progress-container').html(p.join(''));
+			$($('.progress').get(idx)).addClass('active');
+			storiesItemShow(idx);
+			storiesId = setInterval(function() {
+				if (idx === storiesList.length - 1) {
+					storiesHide();
+					return;
+				}
+				$($('.progress').get(idx)).addClass('passed');
+				idx++;
+				$($('.progress').get(idx)).addClass('active');
+				storiesItemShow(idx);
+			}, 4000)
+			return false;
+		}
+		function storiesItemShow(idx) {
+			var $ctx = $('.stories-overflow .container'), item = storiesList[idx], content = `<img src="/assets/stories/${item.imageCover}" class="item">`;
+			if (item.link) content = `<a href="${item.link}">${content}</a>`;
+			$ctx.empty().append(content);
+		}
+		function storiesHide() {
+			var $bg = $('.stories-overflow');
+			$bg.addClass('none');
+			$bg.unbind('touchmove');
+			$('body').removeClass('stories-stop-scrolling');
+			$('.stories-container').empty();
+			clearInterval(storiesId);
+		}
+		function cartMobileShow() {
+			var cart = $.ls('cart') || [], $cartBlock = $('.cart-block');
+			if (cart.length === 0) $cartBlock.addClass('none');
+			else $cartBlock.removeClass('none');
+		}
+		function totalSet(count) {
+			var $root = $('#cart-add-panel');
+			$root.find('.controls .amount .price').text(count * (priceGet(selectedCartItem)));
+		}
+		function cartFullCreate(cart) {
+			var cartfull = [];
+			cart.forEach(function(v) {
+				var item = cartfull.find(function(f) { return f.id === v.id; });
+				if (item) item.quantity++;
+				else {
+					v.quantity = 1;
+					cartfull.push(v);
+				}
+			});
+			return cartfull;
+		}
+		function cartShow(cart) {
+			var $cart = $('.cart-items');
+			var $empty = $('.cart-empty');
+			var $btn = $('.cart-button');
+			var output = '';
+			cartMobileShow();
+			if (cart.length === 0) {
+				$empty.removeClass('none');
+				$btn.addClass('none');
+				$cart.empty().addClass('none');
+				$('.cart-content h3 img.delete').addClass('none');
+				priceSet();
+				deliverySet();
+				cutlerySet();
+				discountSet();
+				return;
+			}
+			if (!isMobile()) $btn.removeClass('none');
+			$empty.addClass('none');
+			$cart.removeClass('none');
+			cart = cart.sort(function(a, b) { return a.id > b.id ? 1 : -1; });
+			cartFullCreate(cart).forEach(function(v) {
+				output += `<li>
+					<div class="name">${v.name}<span>${v.measure ? v.measure : ''} ${v.measure ? measureTypeName[v.measureType] : ''}</span></div>
+					<div class="counter">
+						<div class="plus-minus plus-minus-minus" onclick="cartItemRemove(${v.id})">
+							<img src="/images/icons/minus.svg">
+						</div>
+						<div class="count">${v.quantity}</div>
+						<div class="plus-minus plus-minus-plus" onclick="cartItemAdd(${v.id})">
+							<img src="/images/icons/plus.svg">
+						</div>
+					</div>
+					<div class="price">${priceGet(v)} ₽</div>
+				</li>`;
+			});
+			$cart.html(`<ul class="products">${output}</ul>`);
+			$('.cart-content h3 img.delete').removeClass('none');
+			priceRebuild();
+		}
+		function cartItemRemove(id) {
+			var c = cart.filter(function(f) { return f.id === id; }).slice(1);
+			cart = cart.filter(function(f) { return f.id !== id; }).concat(c);
+			$.ls('cart', cart);
+			cartShow(cart);
+		}
+		function cartItemAdd(id) {
+			var item = dataByIdGet(cart, id);
+			cart.push(item);
+			$.ls('cart', cart);
+			cartShow(cart);
+		}
+		function priceGet(product) {
+			return product.priceDiscount ? product.priceDiscount : product.price;
+		}
+		function priceRebuild() {
+			function discountGet(v, price) {
+				if (v.discount) return v.discount;
+				else if (v.discountPercent) return Math.ceil((price * v.discountPercent) / 100);
+				return 0;
+			}
+			function priceDiscountGet(v, price) {
+				if (v.discount) return price - v.discount;
+				else if (v.discountPercent) return price - discountGet(v, price);
+				return 0;
+			}
+			function timeCheck(v) {
+				var start = parseInt(v.conditionTimeStart.replace(':', '')), end = parseInt(v.conditionTimeEnd.replace(':', '')), time = dateSegmentsGet().hour * 100 + dateSegmentsGet().minutes;
+				return time >= start && time < end;
+			}
+			var price = cart.reduce(function (a, v) { return a + (v.priceDiscount||v.price); }, 0);
+			var discountId = 0, priceDiscount = 0, discount = 0, discountPercent = 0, discountName = null;
+			discountsList.forEach(function(v) {
+				var pd = 0, d = 0;
+				if (v.conditionTimeStart && v.conditionTimeEnd && (v.conditionAmount !== 0 && price >= v.conditionAmount)) {
+					if (timeCheck(v)) {
+						pd = priceDiscountGet(v, price);
+						d = discountGet(v, price);
+					}
+				}
+				else if (v.conditionAmount !== 0 && price >= v.conditionAmount) {
+					pd = priceDiscountGet(v, price);
+					d = discountGet(v, price);
+				}
+				else if (v.conditionTimeStart && v.conditionTimeEnd) {
+					if (timeCheck(v)) {
+						pd = priceDiscountGet(v, price);
+						d = discountGet(v, price);
+					}
+				}
+				if ((priceDiscount === 0 && pd > priceDiscount) || (pd > 0 && pd < priceDiscount)) {
+					priceDiscount = pd;
+					discount = d;
+					discountId = v.id;
+					discountPercent = v.discountPercent;
+					discountName = v.name;
+				}
+			});
+			sum = {price,priceDiscount,discountId,discount,discountPercent,discountName};
+			priceSet((priceDiscount || price));
+			deliverySet(price);
+			cutlerySet(true);
+			discountSet();
+		}
+		function settingGet(key) {
+			return parseInt(settingsList.find(function(f) { return f.code === key; }).value);
+		}
+		function priceSet(total) {
+			var total = moneyFormater(total||0);
+			$('.cart-sum .total-price div').text(`${total} ₽`);
+			$('.cart-block .cart-block-items .total').text(`${total} ₽`);
+		}
+		function deliverySet(price) {
+			var $container = $('.cart-order-delivery-container');
+			var delivery = $.ls('delivery');
+			if (price === undefined) {
+				$container.empty();
+				return;
+			}
+			var output = delivery.alwaysPaid ?
+					`<div class="cutlery">
+						Стоимость доставки <span class="delivery-price">${deliveryGet()} ₽</span>
+					</div>`
+				:
+					(isDeliveryFree(price) ?
+						'<div class="freedelivery">Заказ будет доставлен бесплатно</div>'
+					:
+						`<div class="delivery">
+							Для бесплатной доставки заказжите еще на <span class="break">${needToFreeDelivery(price)} ₽. Стоимость доставки <span class="delivery-price">${deliveryGet()} ₽</span></span>
+						</div>`
+					);
+			$container.html(`<div class="cart-order-delivery">${output}</div>`);
+		}
+		function isDeliveryFree(price) {
+			var delivery = $.ls('delivery');
+			return delivery.alwaysPaid ? false : price >= freeDeliveryGet();
+		}
+		function freeDeliveryGet() {
+			var delivery = $.ls('delivery');
+			return delivery ? delivery.priceFree : settingGet('delivery-amount-free');
+		}
+		function needToFreeDelivery(price) {
+			return freeDeliveryGet() - price;
+		}
+		function deliveryGet() {
+			var delivery = $.ls('delivery');
+			return delivery ? delivery.price : settingGet('delivery-cost');
+		}
+		function cutlerySet(show) {
+			var $container = $('.cart-order-cutlery-container');
+			if (show === undefined) {
+				$container.empty();
+				return;
+			}
+			var output = `<div class="cutlery">
+				Количество приборов
+				<div>Одноразовые приборы и салфетки</div>
+			</div>
+			<div><select name="cutlery">
+				<option>0</option>
+				<option selected="selected">1</option>
+				<option>2</option>
+				<option>3</option>
+				<option>4</option>
+				<option>5</option>
+				<option>6</option>
+				<option>7</option>
+				<option>8</option>
+				<option>9</option>
+			</select></div>`;
+			$container.html(`<div class="cart-order-cutlery">${output}</div>`);
+		}
+		function discountSet() {
+			var $container = $('.cart-order-discount-container');
+			if (sum.discountId) {
+				var output = `<div class="discountname">
+					Скидка
+					<div>${sum.discountName}</div>
+				</div>
+				<div class="discount-price">${sum.discount} ₽</div>`;
+				$container.html(`<div class="cart-order-discount">${output}</div>`);
+			} else $container.empty();
+		}
+		function showCart() {
+			var $ctx = $('.cart-section');
+			if ($ctx.hasClass('open')) {
+				$('body').removeClass('no-overflow');
+				$ctx.removeClass('open');
+				$('.cart-button').addClass('none');
+			}
+			else {
+				$('body').addClass('no-overflow');
+				$ctx.addClass('open');
+				setTimeout(function() {
+					$('.cart-button').removeClass('none');
+				}, 300);
+			}
+			return false;
+		}
+	</script>
+
+	<script>
+		var productsList = <?= $productsListJSON ?>;
+		var discountsList = <?= $discountsListJSON ?>;
+		var settingsList = <?= $settingsListJSON ?>;
+		var storiesList = <?= $storiesListJSON ?>;
+	</script>
+	<script>
+		var startX = 0, endX = 0;
+		swipeInit();
+
+		function swipeInit() {
+			startX = 0;
+			endX = 0;
+			$swiper = $('.swiper-container');
+			$swiper.on('touchstart', function(e) {
+				startX = e.changedTouches[0].screenX;
+			});
+			$swiper.on('touchend', function(e) {
+				endX = e.changedTouches[0].screenX;
+				handleSwipe($(this));
+			});
+			function handleSwipe($elem) {
+				$item = $elem.closest('.item');
+				if ($item.length === 0) $item = $elem.closest('.product-thumb');
+				$point = $item.find('.point');
+				$point.removeClass('point-active');
+				if (startX > endX) {
+					$elem.css({transform: 'translateX(-100%) translateZ(0)'});
+					$point.eq(1).addClass('point-active');
+				}
+				else {
+					$elem.css({transform: 'translateX(0%) translateZ(0)'});
+					$point.eq(0).addClass('point-active');
+				}
+			}
+		}
+	</script>
+
+	<?php require_once __COMPONENTS . 'mobile_tizer.html'; ?>
+	<?php require_once __COMPONENTS . '_analytics.html'; ?>
+
+	<div class="stories-overflow none">
+		<div class="container"></div>
+		<div class="progress-container"></div>
+		<img src="/images/icons/close.svg" onclick="storiesHide()" class="close">
+	</div>
+	<!--kf banner-->
+	<!--
+		<div class="kf-modal__overlay">
+			<div class="kf-modal">
+				<div class="kf-modal__close">
+					<img style="z-index: 99"
+						src="/images/icons/kf-modal-close.svg"
+					/>
+				</div>
+				<div class="kf-modal__content">
+					<img src="/images/icons/kf-modal-logo.svg" class="kf-modal__icon" />
+					<h2 class="kf-modal__title">
+						Попробуйте наш <br />
+						<div class="kf-modal__title_dedicated"><span>новый сайт</span></div>
+					</h2>
+					<a target="_blank" href="https://kfdostavka.ru" class="kf-modal__button">Перейти</a>
+				</div>
+				<img
+						class="kf-modal__bg-icon kf-modal__bg-icon_1"
+						src="/images/icons/kf-logo-bg.svg"
+				/>
+				<img
+						class="kf-modal__bg-icon kf-modal__bg-icon_2"
+						src="/images/icons/kf-logo-bg.svg"
+				/>
+				<img
+						class="kf-modal__bg-icon kf-modal__bg-icon_3"
+						src="/images/icons/kf-logo-bg.svg"
+				/>
+				<img
+						class="kf-modal__bg-icon kf-modal__bg-icon_4"
+						src="/images/icons/kf-logo-bg.svg"
+				/>
+				<img
+						class="kf-modal__bg-icon kf-modal__bg-icon_5"
+						src="/images/icons/kf-logo-bg.svg"
+				/>
+				<img
+						class="kf-modal__bg-icon kf-modal__bg-icon_6"
+						src="/images/icons/kf-logo-bg.svg"
+				/>
+			</div>
+		</div>
+
+		<script src="/js/kf-modal.js"></script>
+	-->
+	<!--kf banner-->
+
+</body>
+</html>
