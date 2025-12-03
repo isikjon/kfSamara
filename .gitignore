@@ -1,0 +1,44 @@
+# Логи
+*.log
+geocoder_errors.log
+api_response.log
+
+# Конфиги с паролями и ключами (создай config.db.php.example без паролей)
+config/config.db.php
+config/access.json
+
+# Резервные копии
+*.save
+*.bak
+*.backup
+
+# Composer vendor (устанавливается через composer install)
+plugins/vendor/
+
+# IDE и редакторы
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.project
+.settings/
+*.swp
+*.swo
+*~
+
+# OS файлы
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Тестовые файлы (опционально)
+test.php
+send.php
+
+# Кэш PHP
+*.cache
+
+# Временные файлы
+*.tmp
+*.temp
+
